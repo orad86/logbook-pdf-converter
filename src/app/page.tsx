@@ -1,5 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import HomePage from '@/components/HomePage';
 
+// Static-export: this runs once at build time.
 export default function Page() {
-  return <HomePage />;
+  const termsMd = readFileSync(join(process.cwd(), 'TERMS.md'), 'utf8');
+  const privacyMd = readFileSync(join(process.cwd(), 'PRIVACY.md'), 'utf8');
+  return <HomePage termsMd={termsMd} privacyMd={privacyMd} />;
 }

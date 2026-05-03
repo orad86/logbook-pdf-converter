@@ -8,6 +8,8 @@ import ExportMenu from './ExportMenu';
 import DisclaimerModal from './DisclaimerModal';
 import UpdateToast from './UpdateToast';
 import DebugPane from './DebugPane';
+import Footer from './Footer';
+import LegalModal from './LegalModal';
 import Image from 'next/image';
 import { extractText, type PdfDocument } from '@/lib/pdf/extract-text';
 import { detectFormat } from '@/lib/parsers/detect';
@@ -32,12 +34,18 @@ function isDebugMode(): boolean {
   return new URLSearchParams(window.location.search).get('debug') === '1';
 }
 
-export default function HomePage() {
+interface HomePageProps {
+  termsMd: string;
+  privacyMd: string;
+}
+
+export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
   const [state, setState] = useState<ExtractionState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [manualPick, setManualPick] = useState<{ fileName: string; doc: PdfDocument } | null>(null);
   const [debug] = useState(isDebugMode);
+  const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
 
   const handleFiles = useCallback(async (files: File[]) => {
     setBusy(true);
@@ -186,6 +194,16 @@ export default function HomePage() {
           />
           {debug ? <DebugPane doc={state.doc} legs={state.legs} warnings={state.warnings} /> : null}
         </>
+      ) : null}
+
+      <Footer onOpenLegal={setLegalDoc} />
+
+      {legalDoc ? (
+        <LegalModal
+          title={legalDoc === 'terms' ? 'Terms of Use' : 'Privacy Notice'}
+          body={legalDoc === 'terms' ? termsMd : privacyMd}
+          onClose={() => setLegalDoc(null)}
+        />
       ) : null}
     </main>
   );
