@@ -1,0 +1,75 @@
+'use client';
+
+import { useState } from 'react';
+import type { FlightLeg } from '@/types/flight';
+import { outputAdapters } from '@/lib/export/registry';
+import { applyMapping, defaultMappingFor, loadMapping, type ColumnMapping } from '@/lib/export/custom-mapping';
+import ColumnMapperModal from './ColumnMapperModal';
+
+interface Props {
+  legs: FlightLeg[];
+  /** legs already filtered to user's selection. */
+  sourceFileName: string;
+}
+
+export default function ExportMenu({ legs, sourceFileName }: Props) {
+  const [adapterId, setAdapterId] = useState<string>(outputAdapters[0]!.id);
+  const [showModal, setShowModal] = useState(false);
+
+  const adapter = outputAdapters.find((a) => a.id === adapterId)!;
+  const mapping: ColumnMapping = loadMapping(adapter.id) ?? defaultMappingFor(adapter);
+
+  function download() {
+    const final = applyMapping(adapter, mapping);
+    const blob = final.format(legs);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stem = sourceFileName.replace(/\.pdf$/i, '');
+    a.href = url;
+    a.download = `${stem}.${adapter.fileExtension}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <section className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 p-3">
+      <label className="text-sm">
+        <span className="opacity-60 mr-2">Export as</span>
+        <select
+          value={adapterId}
+          onChange={(e) => setAdapterId(e.target.value)}
+          className="bg-slate-800 border border-slate-600 rounded px-2 py-1"
+        >
+          {outputAdapters.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        onClick={() => setShowModal(true)}
+        className="text-sm rounded border border-slate-600 hover:bg-slate-800 px-3 py-1"
+      >
+        Customize columns…
+      </button>
+      <button
+        type="button"
+        onClick={download}
+        disabled={legs.length === 0}
+        className="text-sm rounded bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:cursor-not-allowed px-3 py-1 ml-auto"
+      >
+        Download {adapter.fileExtension.toUpperCase()} ({legs.length} rows)
+      </button>
+      {showModal ? (
+        <ColumnMapperModal
+          adapter={adapter}
+          onClose={() => setShowModal(false)}
+        />
+      ) : null}
+    </section>
+  );
+}

@@ -36,3 +36,6 @@ next-env.d.ts
 
 # private fixtures (real-pilot PDFs — never commit)
 tests/fixtures/private/
+
+# pdfjs worker copied at predev/prebuild time
+public/pdf.worker.min.mjs
