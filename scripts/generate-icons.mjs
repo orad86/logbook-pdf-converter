@@ -19,6 +19,11 @@ const targets = [
   { file: 'icon-512.png', size: 512 },
   { file: 'icon-512-maskable.png', size: 512, padding: 0.1 },
   { file: 'icon-180.png', size: 180 },
+  // 1024×1024 master used as the iOS App Icon (Xcode generates the
+  // smaller variants automatically). Drop into
+  // ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+  // after `npx cap add ios`. See ios-templates/AppIcon.appiconset.Contents.json.
+  { file: 'AppIcon-1024.png', size: 1024 },
 ];
 
 if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });

@@ -1,0 +1,15 @@
+{
+  "//comment": "Drop the rendered AppIcon-1024.png produced by scripts/generate-ios-icons.mjs (TODO) into ios/App/App/Assets.xcassets/AppIcon.appiconset/, then replace ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json with this file. Xcode 14+ generates the smaller variants from the 1024 master automatically.",
+  "images": [
+    {
+      "filename": "AppIcon-1024.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
