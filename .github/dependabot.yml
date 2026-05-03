@@ -1,0 +1,37 @@
+# Weekly dependency updates. Keep PRs grouped so a normal week is one or
+# two PRs to review, not twenty.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      next:
+        patterns: [next, eslint-config-next, '@next/*']
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      tailwind:
+        patterns: [tailwindcss, '@tailwindcss/*']
+      vitest:
+        patterns: [vitest, '@vitest/*']
+      eslint:
+        patterns: [eslint, '@eslint/*', '@typescript-eslint/*']
+      types:
+        patterns: ['@types/*']
+        exclude-patterns: ['@types/react', '@types/react-dom']
+    labels: [dependencies]
+    commit-message:
+      prefix: 'chore(deps)'
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencies, ci]
+    commit-message:
+      prefix: 'chore(ci)'
