@@ -17,6 +17,7 @@ See:
 - [`docs/EXPORT_FORMATS.md`](docs/EXPORT_FORMATS.md) &mdash; built-in profiles + custom mapping UI
 - [`docs/ADDING_AN_INPUT_FORMAT.md`](docs/ADDING_AN_INPUT_FORMAT.md) / [`docs/ADDING_AN_OUTPUT_FORMAT.md`](docs/ADDING_AN_OUTPUT_FORMAT.md) &mdash; contributor walkthroughs
 - [`docs/TESTING.md`](docs/TESTING.md) &mdash; fixtures + redaction + CI
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) &mdash; static-host options, SW cache versioning, rollback
 
 ## Supported export formats
 
