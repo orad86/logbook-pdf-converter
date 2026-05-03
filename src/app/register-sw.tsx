@@ -2,23 +2,64 @@
 
 import { useEffect } from 'react';
 
+export const SW_UPDATE_EVENT = 'logbook-sw-update';
+
 /**
- * Registers /sw.js after first paint. No-op when the browser doesn't
- * support service workers, or in dev (where caching the shell would
- * just get in the way of HMR).
+ * Registers /sw.js after first paint and dispatches `SW_UPDATE_EVENT`
+ * on `window` whenever a newer service worker is installed and waiting
+ * for activation. The page listens for this event and shows a refresh
+ * prompt; on accept, it postMessages 'SKIP_WAITING' to the new worker.
+ *
+ * No-op outside production (HMR-friendly) and on browsers without SW.
  */
 export default function RegisterSW() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!('serviceWorker' in navigator)) return;
     if (process.env.NODE_ENV !== 'production') return;
+
     const onLoad = () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
-        // Failures here are non-fatal — the app works without offline support.
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          // Newly registered, no controller yet — that's the first install,
+          // not an update.
+          if (!navigator.serviceWorker.controller) return;
+
+          if (reg.waiting) notifyUpdate(reg.waiting);
+
+          reg.addEventListener('updatefound', () => {
+            const next = reg.installing;
+            if (!next) return;
+            next.addEventListener('statechange', () => {
+              if (next.state === 'installed' && navigator.serviceWorker.controller) {
+                notifyUpdate(next);
+              }
+            });
+          });
+        })
+        .catch(() => {
+          // Failures here are non-fatal — the app works without offline support.
+        });
+
+      // Reload when the new worker takes control after the user accepts.
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
       });
     };
+
     if (document.readyState === 'complete') onLoad();
     else window.addEventListener('load', onLoad, { once: true });
   }, []);
+
   return null;
+}
+
+function notifyUpdate(worker: ServiceWorker) {
+  window.dispatchEvent(
+    new CustomEvent(SW_UPDATE_EVENT, { detail: { worker } }),
+  );
 }

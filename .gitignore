@@ -40,6 +40,9 @@ tests/fixtures/private/
 # pdfjs worker copied at predev/prebuild time
 public/pdf.worker.min.mjs
 
+# service worker rendered from sw.template.js at predev/prebuild
+public/sw.js
+
 # generated PWA icons (rendered from public/icon.svg at predev/prebuild)
 public/icons/icon-*.png
 public/favicon.ico
