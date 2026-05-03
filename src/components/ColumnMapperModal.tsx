@@ -7,6 +7,7 @@ import {
   saveMapping,
   type ColumnMapping,
 } from '@/lib/export/custom-mapping';
+import { useModalA11y } from './useModalA11y';
 
 interface Props {
   adapter: OutputAdapter;
@@ -25,6 +26,7 @@ export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToD
   // On Save, parent persists; on Cancel, draft is discarded.
   const [draft, setDraft] = useState<ColumnMapping>(mapping);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useModalA11y(onCancel);
 
   const baseById = new Map(adapter.columns.map((c) => [c.id, c]));
   const order = draft.order.length ? draft.order : adapter.columns.map((c) => c.id);
@@ -93,10 +95,16 @@ export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToD
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-auto">
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" role="presentation">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="column-mapper-title"
+        className="bg-slate-900 border border-slate-700 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-auto"
+      >
         <header className="flex items-center justify-between p-4 border-b border-slate-800">
-          <h2 className="font-medium">Customize columns &mdash; {adapter.label}</h2>
+          <h2 id="column-mapper-title" className="font-medium">Customize columns &mdash; {adapter.label}</h2>
           <button onClick={onCancel} className="text-slate-400 hover:text-slate-200" aria-label="Close">
             ×
           </button>
