@@ -55,7 +55,8 @@ public/pdf-worker-version.txt
 # service worker rendered from sw.template.js at predev/prebuild
 public/sw.js
 
-# generated PWA icons (rendered from public/icon.svg at predev/prebuild)
+# generated PWA + iOS icons (rendered from public/icon.svg at predev/prebuild)
 public/icons/icon-*.png
+public/icons/AppIcon-*.png
 public/favicon.ico
 .vercel
