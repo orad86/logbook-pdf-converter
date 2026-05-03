@@ -14,15 +14,23 @@ export default function PdfDropzone({ onFiles, disabled }: Props) {
   const handleFiles = useCallback(
     (files: FileList | null) => {
       if (!files) return;
-      const pdfs = Array.from(files).filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+      const pdfs = Array.from(files).filter(
+        (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'),
+      );
       if (pdfs.length) onFiles(pdfs);
     },
     [onFiles],
   );
 
+  function open() {
+    if (!disabled) inputRef.current?.click();
+  }
+
   return (
+    // The outer wrapper has the drop handlers (button can't be a drop
+    // target reliably). The inner button carries semantic + keyboard
+    // affordance for click activation.
     <div
-      onClick={() => !disabled && inputRef.current?.click()}
       onDragOver={(e) => {
         e.preventDefault();
         if (!disabled) setHover(true);
@@ -33,12 +41,25 @@ export default function PdfDropzone({ onFiles, disabled }: Props) {
         setHover(false);
         if (!disabled) handleFiles(e.dataTransfer.files);
       }}
-      className={[
-        'border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors',
-        hover ? 'border-sky-400 bg-sky-400/10' : 'border-slate-600 hover:border-slate-400',
-        disabled ? 'opacity-50 cursor-not-allowed' : '',
-      ].join(' ')}
     >
+      <button
+        type="button"
+        onClick={open}
+        disabled={disabled}
+        aria-label="Choose a PDF file or drop one here"
+        aria-busy={disabled || undefined}
+        className={[
+          'w-full border-2 border-dashed rounded-lg p-10 text-center transition-colors',
+          hover ? 'border-sky-400 bg-sky-400/10' : 'border-slate-600 hover:border-slate-400',
+          disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400',
+        ].join(' ')}
+      >
+        <span className="block text-base font-medium">Drop your flight-hours PDF here</span>
+        <span className="block text-sm opacity-70 mt-1">
+          or click to choose a file. PDFs never leave your browser.
+        </span>
+      </button>
       <input
         ref={inputRef}
         type="file"
@@ -47,8 +68,6 @@ export default function PdfDropzone({ onFiles, disabled }: Props) {
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
       />
-      <div className="text-base font-medium">Drop your flight-hours PDF here</div>
-      <div className="text-sm opacity-70 mt-1">or click to choose a file. PDFs never leave your browser.</div>
     </div>
   );
 }
