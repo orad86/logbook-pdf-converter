@@ -151,11 +151,35 @@ describe('genericLogbook adapter', () => {
       expect(matches.length).toBe(result.legs.length);
     });
 
+    it('does not promote distance / FDP integers to landings (regression)', () => {
+      // The fixture rows include `212` (distance NM) AFTER the function
+      // tag. The parser must stop the landings scan at the function tag
+      // so these don't get picked up as a third / fourth landing count.
+      for (const leg of result.legs) {
+        if (leg.dayLandings !== undefined) expect(leg.dayLandings).toBeLessThan(20);
+        if (leg.nightLandings !== undefined) expect(leg.nightLandings).toBeLessThan(20);
+      }
+    });
+
     it('skips the period-summary header and Powered-by footer', () => {
       const leak = result.legs.find(
         (l) => l.from === 'Position' || l.from === 'Powered' || l.from === 'Total',
       );
       expect(leak).toBeUndefined();
+    });
+  });
+
+  describe('parse() — landings sanity', () => {
+    it('caps absurd landing counts (distance leaking through as landings)', () => {
+      // A row where a 3-digit distance somehow ends up where the parser
+      // would otherwise read landings. The sanity cap (>20) drops it.
+      const doc = buildPdfDoc([
+        ['05-01-2026 C172 N1234-AB 10:00 KJFK KBOS 10:55 0:55 900 0 FO Pilot'],
+      ]);
+      const out = genericLogbook.parse(doc);
+      const leg = out.legs[0];
+      expect(leg).toBeDefined();
+      expect(leg?.dayLandings).toBeUndefined(); // 900 dropped
     });
   });
 
