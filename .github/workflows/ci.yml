@@ -20,6 +20,11 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # sharp ships its native binary as an optional dep; npm ci on
+      # ubuntu-latest skips it because the lockfile was generated on
+      # darwin-arm64. Install the linux-x64 binary explicitly so the
+      # prebuild step (which renders PWA icons) doesn't crash.
+      - run: npm install --no-save --os=linux --cpu=x64 sharp
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:coverage
