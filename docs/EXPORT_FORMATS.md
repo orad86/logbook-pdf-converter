@@ -8,8 +8,19 @@ Six profiles ship by default. Each is a thin column-schema declaration on top of
 | `csv-foreflight` | ForeFlight Logbook (CSV) | `,` | ForeFlight Logbook import. |
 | `csv-mccpilotlog` | MccPilotLog (CSV) | `,` | MccPilotLog import (uses `m*` column names). |
 | `csv-aafelog` | AAFelog (CSV, semicolon) | `;` | AAFelog import. PF/PM markers. |
+| `csv-safelog` | Safelog (CSV) | `,` | Safelog (Dauntless) import. Best-effort header set &mdash; see note below. |
 | `csv-generic` | Generic CSV (every field) | `,` | Spreadsheets / scripts. Header names == FlightLeg field names. |
 | `json` | JSON (canonical FlightLeg array) | n/a | Scripts / downstream tooling. |
+
+## Note on Safelog
+
+Safelog (by Dauntless Software) does not publish a fixed CSV column spec. Their importer generates a per-account `.csv` template that reflects which optional fields the user has enabled in their logbook configuration; the importer is described as a flexible matcher rather than a rigid schema. The bundled `csv-safelog` profile uses the most-likely-recognised header set for the Dauntless ecosystem (Safelog desktop, SafelogWeb, Logbook Pro): PascalCase headers without spaces.
+
+If your account's template uses different column names, the easiest path is to:
+
+1. Log into SafelogWeb &rarr; Import/Export &rarr; CSV importer to get the template that matches your account.
+2. Open **Customize columns…** in the export menu.
+3. Rename the headers in our profile to match your template's headers (the column **id**s stay the same internally, so the change persists per-profile in `localStorage`).
 
 ## Customising any profile
 
@@ -34,6 +45,7 @@ The full per-profile column tables are in code:
 - `src/lib/export/csv-foreflight.ts`
 - `src/lib/export/csv-mccpilotlog.ts`
 - `src/lib/export/csv-aafelog.ts`
+- `src/lib/export/csv-safelog.ts`
 - `src/lib/export/csv-generic.ts`
 - `src/lib/export/json.ts`
 
