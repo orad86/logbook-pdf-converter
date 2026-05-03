@@ -8,7 +8,7 @@
  * with-cache-fallback for navigations. */
 
 const CACHE = '__CACHE_NAME__';
-const SHELL = ['/', '/icon.svg', '/manifest.webmanifest'];
+const SHELL = ['/', '/icon.svg', '/manifest.webmanifest', '/pdf-worker-version.txt'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
