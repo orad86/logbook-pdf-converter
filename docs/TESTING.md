@@ -44,6 +44,16 @@ Real names must never appear in committed fixtures. Reviewers should reject any 
 
 The test imports `pdfjs-dist/legacy/build/pdf.mjs` (Worker-less Node entry point) rather than the production browser entry. Same parsing core, no Worker setup needed in Node.
 
+### End-to-end (Playwright)
+
+`tests/e2e/smoke.spec.ts` runs against a Next dev server on Chromium / WebKit / Firefox. Catches the class of regression that bit us shipping v0.2 — pdfjs runtime errors that unit tests can't see because they run in Node. Three checks:
+
+- The page loads with no uncaught console errors.
+- Terms and Privacy modals open and close from the footer.
+- A fixture PDF (if `tests/e2e/fixtures/mini.pdf` exists locally) drops cleanly and produces either a preview table or the manual-format-picker banner. Either is proof that the JS pipeline ran without crashing.
+
+Run with `npm run test:e2e`. The CI job is **non-blocking** (`continue-on-error: true`) — it's a regression net, not a gate. Browser binaries are installed via `npx playwright install --with-deps`.
+
 ## What we test
 
 - **Parsers (high-risk, fixture-required).** Detect score, header/footer skip, first-row exactness, format-specific quirks (next-day arrival, pilot-flying flag, simulator rows), malformed-row tolerance.

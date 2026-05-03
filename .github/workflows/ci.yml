@@ -42,3 +42,21 @@ jobs:
       - run: npm ci
       - name: Production audit (informational)
         run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    # Browser-compat regression net. Non-blocking — Playwright runs a
+    # smoke spec on Chromium / WebKit / Firefox to catch the class of
+    # 'doesn't run on Safari' bug we hit shipping v0.2. Continue-on-
+    # error so an environmental hiccup doesn't gate every PR.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --os=linux --cpu=x64 sharp
+      - run: npx playwright install --with-deps
+      - run: npm run test:e2e
