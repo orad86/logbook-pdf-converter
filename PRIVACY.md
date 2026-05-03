@@ -25,3 +25,8 @@ None. The site fetches no third-party resources at runtime.
 ## Reporting privacy concerns
 
 Open a GitHub issue. There is no separate channel because there is no separate data path to investigate.
+
+## Contact
+
+- **Developer**: Orad Eldar
+- **Email**: orad@aero-logic.org

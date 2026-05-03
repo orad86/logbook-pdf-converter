@@ -16,7 +16,17 @@ export default function RegisterSW() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!('serviceWorker' in navigator)) return;
-    if (process.env.NODE_ENV !== 'production') return;
+
+    // In dev, actively unregister any stale production SW left over
+    // from a previous `npm run build` / `vercel dev` session. A
+    // production SW intercepting dev requests serves cached old assets
+    // (including the previous pdfjs worker) and breaks HMR.
+    if (process.env.NODE_ENV !== 'production') {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const reg of regs) reg.unregister();
+      });
+      return;
+    }
 
     const onLoad = () => {
       navigator.serviceWorker
