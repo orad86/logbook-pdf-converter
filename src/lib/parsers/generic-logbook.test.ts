@@ -66,6 +66,15 @@ describe('genericLogbook adapter', () => {
       const sameDay = flights.find((l) => l.date === '2025-10-06');
       expect(sameDay?.nextDayArrival).toBe(false);
     });
+
+    it('does not flag next-day when `+` appears in remarks rather than after IN time (regression)', () => {
+      // The Oct 6 fixture row contains '(FOS) + (CKR)MENASHE' in the
+      // remarks. The '+' is crew-composition notation, not the next-day
+      // marker. The parser must look only at the token immediately
+      // after IN time.
+      const sameDay = flights.find((l) => l.date === '2025-10-06');
+      expect(sameDay?.nextDayArrival).toBe(false);
+    });
     it('emits sim rows tagged isSimulator', () => {
       expect(sims).toHaveLength(LAYOUT_A_SIM_LINES.length);
       expect(sims[0]).toMatchObject({

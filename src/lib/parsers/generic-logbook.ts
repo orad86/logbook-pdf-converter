@@ -298,8 +298,12 @@ function extractRow(line: string, idx: number): RowExtract {
     }
   }
 
-  // NEXT-DAY: literal '+' token after IN, OR inferred from IN < OUT.
-  const explicitPlus = tokens.indexOf(NEXT_DAY, inTimeIdx + 1) > -1;
+  // NEXT-DAY: literal '+' token *immediately* after IN, OR inferred
+  // from IN < OUT. We can't accept '+' anywhere later in the row —
+  // remarks frequently contain crew-composition notation like
+  // '(FOS) + (CKR)MENASHE' which would otherwise produce a false +1
+  // on a same-day flight.
+  const explicitPlus = tokens[inTimeIdx + 1] === NEXT_DAY;
   const nextDayArrival = explicitPlus || inferNextDay(outTok, inTok);
 
   // Aircraft type: short alphanumeric token between date and OUT that
