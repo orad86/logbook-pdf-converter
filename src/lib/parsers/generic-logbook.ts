@@ -346,11 +346,13 @@ function extractRow(line: string, idx: number): RowExtract {
     for (let i = picStart; i < tokens.length; i++) {
       if (skipIdx.has(i)) continue;
       const t = tokens[i]!;
-      // Surname-shaped: uppercase letters with optional hyphen/apostrophe,
-      // length >= 2. We don't filter on length to allow short real
-      // surnames; the picStart cursor + skipIdx together prevent the
+      // Surname-shaped: starts with an uppercase letter, then letters
+      // (any case), hyphens, or apostrophes; length >= 2. Some sources
+      // print names in all-caps ('MENASHE'), others in mixed case
+      // ('Tzalah'); both must work. We don't filter on length to allow
+      // short real surnames. picStart + skipIdx already prevent the
       // from/to airports from being mistaken for name pieces.
-      const looksLikeName = /^[A-Z][A-Z'\-]{1,}$/.test(t);
+      const looksLikeName = /^[A-Z][A-Za-z'\-]{1,}$/.test(t);
       if (looksLikeName) {
         namePieces.push(t);
         if (namePieces.length >= 2) break;

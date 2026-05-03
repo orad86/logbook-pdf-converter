@@ -126,11 +126,20 @@ describe('genericLogbook adapter', () => {
       }
     });
 
-    it('captures the COM name field (after the function tag) as PIC', () => {
-      // The fixture rows place a COM token (COMA / COMB) after <FO> / FO.
-      // That's the closest thing to a PIC name in this layout.
+    it('captures the COM/PIC name field (after the function tag)', () => {
+      // The fixture rows place a mixed-case name token (Coma / Comb)
+      // after <FO> / FO — mirroring real source data which prints PIC
+      // names in mixed case ('Tzalah'-style), not all caps.
       const first = result.legs[0];
-      expect(first?.pic).toMatch(/^COM[A-Z]+$/);
+      expect(first?.pic).toBe('Coma');
+    });
+
+    it('captures mixed-case surnames (regression: Tzalah-style)', () => {
+      // The relaxed name regex must accept names with leading capital
+      // and trailing lowercase. Previously required all-caps and missed
+      // every real-world non-airline source.
+      const matches = result.legs.filter((l) => l.pic === 'Coma' || l.pic === 'Comb');
+      expect(matches.length).toBe(result.legs.length);
     });
 
     it('skips the period-summary header and Powered-by footer', () => {
