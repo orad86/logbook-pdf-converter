@@ -13,7 +13,7 @@
 
 import type { ColumnSpec } from './types';
 import { makeCsvAdapter } from './csv-adapter';
-import { formatDate, formatTime } from './format';
+import { formatDate, formatDistance, formatLandings, formatTime } from './format';
 
 const columns: ColumnSpec[] = [
   { id: 'date', header: 'Date', project: (l, o) => formatDate(l.date, o.dateFormat) },
@@ -27,12 +27,12 @@ const columns: ColumnSpec[] = [
   { id: 'totalTime', header: 'TotalTime', project: (l, o) => formatTime(l.totalTime, o.timeFormat) },
   { id: 'night', header: 'Night', project: (l, o) => formatTime(l.night, o.timeFormat) },
   { id: 'actualInstrument', header: 'ActualInstrument', project: (l, o) => formatTime(l.ifr, o.timeFormat) },
-  { id: 'dayLandings', header: 'DayLandings', project: (l) => String(l.dayLandings ?? 0) },
-  { id: 'nightLandings', header: 'NightLandings', project: (l) => String(l.nightLandings ?? 0) },
+  { id: 'dayLandings', header: 'DayLandings', project: (l) => formatLandings(l.dayLandings) },
+  { id: 'nightLandings', header: 'NightLandings', project: (l) => formatLandings(l.nightLandings) },
   { id: 'pic', header: 'PIC', project: (l) => l.pic ?? '' },
   { id: 'sic', header: 'SIC', project: (l) => (l.pilotFunction === 'PIC' ? '' : 'Self') },
   { id: 'flightNumber', header: 'FlightNumber', project: (l) => l.flightNumber ?? '' },
-  { id: 'distance', header: 'DistanceNM', project: (l) => (l.distanceNm ? String(l.distanceNm) : '') },
+  { id: 'distance', header: 'DistanceNM', project: (l) => formatDistance(l.distanceNm) },
   { id: 'remarks', header: 'PilotComments', project: (l) => l.remarks ?? '' },
 ];
 

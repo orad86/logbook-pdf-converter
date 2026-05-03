@@ -9,7 +9,7 @@
 
 import type { ColumnSpec } from './types';
 import { makeCsvAdapter } from './csv-adapter';
-import { formatDate, formatTime } from './format';
+import { formatDate, formatLandings, formatTime } from './format';
 
 const columns: ColumnSpec[] = [
   { id: 'date', header: 'mFlightDate', project: (l, o) => formatDate(l.date, o.dateFormat) },
@@ -39,8 +39,8 @@ const columns: ColumnSpec[] = [
   },
   { id: 'night', header: 'mNightTime', project: (l, o) => formatTime(l.night, o.timeFormat) },
   { id: 'ifr', header: 'mIFRTime', project: (l, o) => formatTime(l.ifr, o.timeFormat) },
-  { id: 'dayLandings', header: 'mLandingsDay', project: (l) => String(l.dayLandings ?? 0) },
-  { id: 'nightLandings', header: 'mLandingsNight', project: (l) => String(l.nightLandings ?? 0) },
+  { id: 'dayLandings', header: 'mLandingsDay', project: (l) => formatLandings(l.dayLandings) },
+  { id: 'nightLandings', header: 'mLandingsNight', project: (l) => formatLandings(l.nightLandings) },
   { id: 'flightNumber', header: 'mFlightNumber', project: (l) => l.flightNumber ?? '' },
   { id: 'remarks', header: 'mRemarks', project: (l) => l.remarks ?? '' },
 ];
