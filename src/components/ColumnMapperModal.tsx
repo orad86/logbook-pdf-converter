@@ -4,62 +4,69 @@ import { useState } from 'react';
 import type { OutputAdapter } from '@/lib/export/types';
 import {
   clearMapping,
-  defaultMappingFor,
-  loadMapping,
   saveMapping,
   type ColumnMapping,
 } from '@/lib/export/custom-mapping';
 
 interface Props {
   adapter: OutputAdapter;
-  onClose: () => void;
+  /** Current saved mapping for this adapter (parent owns it). */
+  mapping: ColumnMapping;
+  /** Persist + close. The parent updates its own state with the new value. */
+  onSave: (next: ColumnMapping) => void;
+  /** Reset this profile to the adapter's default mapping. */
+  onResetToDefaults: () => void;
+  /** Discard the draft and close. */
+  onCancel: () => void;
 }
 
-export default function ColumnMapperModal({ adapter, onClose }: Props) {
-  // The modal mounts each time it's opened with a specific adapter, so
-  // lazy init here is correct. PR-C1 will lift this state to the parent.
-  const [mapping, setMapping] = useState<ColumnMapping>(() => loadMapping(adapter.id) ?? defaultMappingFor(adapter));
+export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToDefaults, onCancel }: Props) {
+  // Draft starts from the parent's saved mapping; user edits the draft.
+  // On Save, parent persists; on Cancel, draft is discarded.
+  const [draft, setDraft] = useState<ColumnMapping>(mapping);
+  const [error, setError] = useState<string | null>(null);
 
   const baseById = new Map(adapter.columns.map((c) => [c.id, c]));
-  const order = mapping.order.length ? mapping.order : adapter.columns.map((c) => c.id);
+  const order = draft.order.length ? draft.order : adapter.columns.map((c) => c.id);
 
   function move(idx: number, delta: number) {
     const next = [...order];
     const target = idx + delta;
     if (target < 0 || target >= next.length) return;
     [next[idx], next[target]] = [next[target]!, next[idx]!];
-    setMapping({ ...mapping, order: next });
+    setDraft({ ...draft, order: next });
   }
   function setHidden(id: string, hidden: boolean) {
-    setMapping({
-      ...mapping,
-      overrides: { ...mapping.overrides, [id]: { ...(mapping.overrides[id] ?? { id }), id, hidden } },
+    setDraft({
+      ...draft,
+      overrides: { ...draft.overrides, [id]: { ...(draft.overrides[id] ?? { id }), id, hidden } },
     });
   }
   function setHeader(id: string, header: string) {
     const base = baseById.get(id)?.header;
-    const next = { ...mapping.overrides };
+    const next = { ...draft.overrides };
     if (header && header !== base) {
       next[id] = { ...(next[id] ?? { id }), id, header };
     } else {
       delete next[id];
     }
-    setMapping({ ...mapping, overrides: next });
+    setDraft({ ...draft, overrides: next });
   }
   function setOption<K extends keyof ColumnMapping['options']>(k: K, v: ColumnMapping['options'][K]) {
-    setMapping({ ...mapping, options: { ...mapping.options, [k]: v } });
+    setDraft({ ...draft, options: { ...draft.options, [k]: v } });
   }
 
   function save() {
-    saveMapping(mapping);
-    onClose();
+    saveMapping(draft);
+    onSave(draft);
   }
   function reset() {
     clearMapping(adapter.id);
-    setMapping(defaultMappingFor(adapter));
+    onResetToDefaults();
+    onCancel();
   }
   function exportJson() {
-    const blob = new Blob([JSON.stringify(mapping, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -68,17 +75,18 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
     URL.revokeObjectURL(url);
   }
   function importJson(file: File) {
+    setError(null);
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result)) as ColumnMapping;
         if (parsed.adapterId !== adapter.id) {
-          alert(`Mapping is for ${parsed.adapterId}, not ${adapter.id}.`);
+          setError(`Mapping is for ${parsed.adapterId}, not ${adapter.id}.`);
           return;
         }
-        setMapping(parsed);
+        setDraft(parsed);
       } catch {
-        alert('Could not parse mapping JSON.');
+        setError('Could not parse mapping JSON.');
       }
     };
     reader.readAsText(file);
@@ -89,17 +97,23 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
       <div className="bg-slate-900 border border-slate-700 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-auto">
         <header className="flex items-center justify-between p-4 border-b border-slate-800">
           <h2 className="font-medium">Customize columns &mdash; {adapter.label}</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-200" aria-label="Close">
+          <button onClick={onCancel} className="text-slate-400 hover:text-slate-200" aria-label="Close">
             ×
           </button>
         </header>
+
+        {error ? (
+          <p role="alert" className="m-4 rounded border border-rose-700 bg-rose-900/20 px-3 py-2 text-sm text-rose-200">
+            {error}
+          </p>
+        ) : null}
 
         <div className="p-4 space-y-4 text-sm">
           <fieldset className="grid grid-cols-2 gap-3">
             <label>
               <span className="block opacity-70 text-xs mb-1">Date format</span>
               <select
-                value={mapping.options.dateFormat ?? 'iso'}
+                value={draft.options.dateFormat ?? 'iso'}
                 onChange={(e) => setOption('dateFormat', e.target.value as 'iso' | 'us' | 'eu')}
                 className="bg-slate-800 border border-slate-600 rounded px-2 py-1 w-full"
               >
@@ -111,7 +125,7 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
             <label>
               <span className="block opacity-70 text-xs mb-1">Time format</span>
               <select
-                value={mapping.options.timeFormat ?? 'hhmm'}
+                value={draft.options.timeFormat ?? 'hhmm'}
                 onChange={(e) => setOption('timeFormat', e.target.value as 'hhmm' | 'decimal')}
                 className="bg-slate-800 border border-slate-600 rounded px-2 py-1 w-full"
               >
@@ -122,7 +136,7 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
             <label>
               <span className="block opacity-70 text-xs mb-1">Delimiter</span>
               <select
-                value={mapping.options.delimiter ?? ','}
+                value={draft.options.delimiter ?? ','}
                 onChange={(e) => setOption('delimiter', e.target.value as ',' | ';' | '\t')}
                 className="bg-slate-800 border border-slate-600 rounded px-2 py-1 w-full"
               >
@@ -134,7 +148,7 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
             <label className="flex items-center gap-2 pt-5">
               <input
                 type="checkbox"
-                checked={mapping.options.excludeSimulator ?? true}
+                checked={draft.options.excludeSimulator ?? true}
                 onChange={(e) => setOption('excludeSimulator', e.target.checked)}
               />
               <span>Exclude simulator rows</span>
@@ -147,7 +161,7 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
               {order.map((id, idx) => {
                 const base = baseById.get(id);
                 if (!base) return null;
-                const ov = mapping.overrides[id];
+                const ov = draft.overrides[id];
                 const hidden = ov?.hidden ?? false;
                 return (
                   <li key={id} className="flex items-center gap-2 p-2">
@@ -180,6 +194,7 @@ export default function ColumnMapperModal({ adapter, onClose }: Props) {
             Import mapping…
             <input type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
           </label>
+          <button onClick={onCancel} className="text-xs rounded border border-slate-600 hover:bg-slate-800 px-3 py-1">Cancel</button>
           <button onClick={save} className="text-xs rounded bg-sky-600 hover:bg-sky-500 px-3 py-1">Save</button>
         </footer>
       </div>
