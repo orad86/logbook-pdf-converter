@@ -367,13 +367,27 @@ function extractRow(line: string, idx: number): RowExtract {
     if (namePieces.length > 0) pic = namePieces.join(', ');
   }
 
-  // Landings: integer tokens that come after the names / blockTok.
+  // Landings: integer tokens between the IN time and the function tag.
+  // The function tag (`<FO>` / plain `FO` / `PIC`) is the column that
+  // always comes AFTER the takeoff/landing counts in the layouts we've
+  // seen, but BEFORE 3-digit columns like Distance, FDP, B.H. that
+  // would otherwise be picked up as landings (causing values like 900).
+  const funcBoundaryIdx = [pfIdx, plainFuncIdx].filter((i) => i >= 0).sort((a, b) => a - b)[0];
+  const landingsScanEnd = funcBoundaryIdx ?? tokens.length;
   const intIndices: number[] = [];
-  for (let i = inTimeIdx + 1; i < tokens.length; i++) {
+  for (let i = inTimeIdx + 1; i < landingsScanEnd; i++) {
     if (INT_TOKEN.test(tokens[i]!)) intIndices.push(i);
   }
-  const dayLandings = intIndices[0] !== undefined ? Number(tokens[intIndices[0]]) : undefined;
-  const nightLandings = intIndices[1] !== undefined ? Number(tokens[intIndices[1]]) : undefined;
+  // Sanity cap: a single leg never has > 20 landings; if we somehow
+  // captured a distance or FDP value, drop it.
+  const SANE_LANDINGS = 20;
+  function safeLandings(idx: number | undefined): number | undefined {
+    if (idx === undefined) return undefined;
+    const n = Number(tokens[idx]);
+    return Number.isFinite(n) && n >= 0 && n <= SANE_LANDINGS ? n : undefined;
+  }
+  const dayLandings = safeLandings(intIndices[0]);
+  const nightLandings = safeLandings(intIndices[1]);
 
   const pilotFunction = pfTag
     ? mapFunction(pfTag)
