@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { OutputAdapter } from '@/lib/export/types';
 import {
   clearMapping,
@@ -16,12 +16,9 @@ interface Props {
 }
 
 export default function ColumnMapperModal({ adapter, onClose }: Props) {
+  // The modal mounts each time it's opened with a specific adapter, so
+  // lazy init here is correct. PR-C1 will lift this state to the parent.
   const [mapping, setMapping] = useState<ColumnMapping>(() => loadMapping(adapter.id) ?? defaultMappingFor(adapter));
-
-  // Reset when the adapter changes underneath us.
-  useEffect(() => {
-    setMapping(loadMapping(adapter.id) ?? defaultMappingFor(adapter));
-  }, [adapter]);
 
   const baseById = new Map(adapter.columns.map((c) => [c.id, c]));
   const order = mapping.order.length ? mapping.order : adapter.columns.map((c) => c.id);
