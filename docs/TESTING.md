@@ -16,7 +16,7 @@ Test fixtures live under `tests/fixtures/`.
 ### Public fixtures (committed)
 
 - `build-pdf-doc.ts` &mdash; helper that turns row strings into a synthetic `PdfDocument` so parser tests use the same code path as a real pdfjs flow.
-- `<adapter>-rows.ts` &mdash; redacted golden row strings for each parser (`challenge-b744-rows.ts`, `elo-c650-rows.ts`).
+- `sample-rows.ts` &mdash; sanitized golden row strings for the parser. Multiple layout sections (`LAYOUT_A_*`, `LAYOUT_B_*`) prove the source-agnostic parser handles distinct column orders.
 
 Redaction rules &mdash; **mandatory** before committing:
 

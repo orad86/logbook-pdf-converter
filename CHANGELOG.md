@@ -10,7 +10,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 - `pdfjs-dist` client-side text extraction (`bucketRows` for row reconstruction).
 - Canonical `FlightLeg` model and `MODEL_VERSION` constant.
 - `InputAdapter` contract + registry + format-detection dispatcher.
-- Parsers: Challenge Group B744 pilot logbook, ELO C650 "Flights by Crew Member".
+- Source-agnostic parser (`generic-logbook`): token-shape classification + position-based field assignment, handles any tabular logbook layout with date + 2 airports + 2 times + duration per leg.
 - `OutputAdapter` contract + shared CSV serializer (RFC 4180, CRLF) + registry.
 - Export profiles: LogTen Pro, ForeFlight Logbook, MccPilotLog, AAFelog, Generic CSV, JSON.
 - Custom column-mapping engine: reorder, rename, hide; date/time/delimiter/sim options; localStorage persistence; JSON export/import of saved mappings.

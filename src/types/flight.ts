@@ -39,9 +39,9 @@ export interface FlightLeg {
   night?: string;
   /** Instrument time, 'HH:mm'. Optional. */
   ifr?: string;
-  /** Aircraft type code as printed (e.g. '74F', 'C650', 'B744'). */
+  /** Aircraft type code as printed in the source (e.g. ICAO type designator). */
   aircraftType: string;
-  /** Aircraft registration (e.g. '4X-ICA'). */
+  /** Aircraft registration as printed in the source. */
   aircraftReg: string;
   /** PIC name, exactly as printed. */
   pic?: string;
@@ -59,7 +59,7 @@ export interface FlightLeg {
   isSimulator: boolean;
   /** Flight number, if present in the source. */
   flightNumber?: string;
-  /** Distance in NM, if the source provides it (ELO does). */
+  /** Distance in NM, if the source provides it. */
   distanceNm?: number;
 }
 

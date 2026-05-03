@@ -26,7 +26,7 @@
                                                                           └──────────────────┘
 ```
 
-The boxes labelled **InputAdapter** and **OutputAdapter** are registries (`src/lib/parsers/registry.ts`, `src/lib/export/registry.ts`). Adding a new operator PDF or a new logbook-app CSV is one new file plus one entry in the registry; no other file changes.
+The boxes labelled **InputAdapter** and **OutputAdapter** are registries (`src/lib/parsers/registry.ts`, `src/lib/export/registry.ts`). The bundled parser is **source-agnostic** &mdash; it extracts flight legs from any tabular PDF whose rows contain a date, two airport codes, two clock times, and a duration. Operator-specific input adapters and new logbook-app output profiles can still be added as one new file + one registry entry, but they should be a last resort once the generic parser has been ruled out.
 
 ## Why client-only
 
@@ -61,8 +61,7 @@ src/
       types.ts            # InputAdapter contract
       registry.ts         # exports inputAdapters[]
       detect.ts           # dispatcher
-      challenge-b744.ts
-      elo-c650.ts
+      generic-logbook.ts  # the source-agnostic parser
     export/               # output side
       types.ts            # OutputAdapter, ColumnSpec, ExportOptions
       format.ts           # date/time/CSV escape helpers
@@ -79,8 +78,7 @@ src/
     flight.ts             # canonical FlightLeg model
 tests/fixtures/
   build-pdf-doc.ts        # synthetic PdfDocument helper for parser tests
-  challenge-b744-rows.ts  # redacted golden rows
-  elo-c650-rows.ts
+  sample-rows.ts          # sanitized golden rows (multiple layout shapes)
   private/                # gitignored: real-pilot PDFs go here for local dev
 ```
 
@@ -90,14 +88,15 @@ Every adapter on each side respects the same canonical model. See [`MODEL.md`](M
 
 The contract makes parsers and exporters interchangeable: any input format works with any output format, and vice versa. That's the whole point of the registry pattern.
 
-## Why the row-text approach in parsers
+## Why the row-text + token-shape approach
 
-pdfjs returns a stream of positioned tokens. Two approaches:
+pdfjs returns a stream of positioned tokens. Three approaches:
 
 1. **Coordinate parsing** &mdash; map column X-ranges to fields. Brittle: a single column-width shift breaks every column to its right.
-2. **Bucket by Y, join, regex** &mdash; recover row text and run a regex per row. Robust to column shifts.
+2. **Per-format regex over row text** &mdash; bucket by Y, join, regex match per row. Robust to column shifts but assumes a known column order, so adding a new operator means a new parser.
+3. **Token-shape classification + position-based field assignment** &mdash; bucket by Y, tokenise each row, classify each token by shape, extract `FlightLeg` from the *positions of recognised tokens* rather than from a known column order.
 
-The parsers go with (2). `pdf/extract-text.ts:bucketRows` does the row recovery; each adapter regex is anchored to row start so unrelated lines (logos, page headers, totals) drop out.
+The bundled parser uses (3). `pdf/extract-text.ts:bucketRows` does the row recovery; `generic-logbook.ts:extractRow` does the shape classification and field assignment. See [`PARSER_NOTES.md`](PARSER_NOTES.md) for the full token-shape table and field-assignment rules.
 
 ## Why pluggable export profiles
 
