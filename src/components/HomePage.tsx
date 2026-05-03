@@ -10,6 +10,7 @@ import UpdateToast from './UpdateToast';
 import DebugPane from './DebugPane';
 import Footer from './Footer';
 import LegalModal from './LegalModal';
+import ErrorBoundary from './ErrorBoundary';
 import Image from 'next/image';
 import { extractText, type PdfDocument } from '@/lib/pdf/extract-text';
 import { detectFormat } from '@/lib/parsers/detect';
@@ -122,6 +123,7 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
     <main className="min-h-screen p-6 max-w-6xl mx-auto space-y-6">
       <DisclaimerModal />
       <UpdateToast />
+      <ErrorBoundary>
       <header className="flex items-start gap-3">
         <Image src="/icon.svg" alt="" width={48} height={48} className="rounded-lg" />
         <div className="space-y-1">
@@ -205,6 +207,7 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
           onClose={() => setLegalDoc(null)}
         />
       ) : null}
+      </ErrorBoundary>
     </main>
   );
 }
