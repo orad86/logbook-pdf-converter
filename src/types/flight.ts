@@ -17,6 +17,34 @@ export type PilotFunction =
   | 'CRUISE' // Cruise relief pilot
   | 'OTHER';
 
+/**
+ * Add `days` to an ISO `YYYY-MM-DD` date string. Pure date math, no
+ * timezone effects. Negative values are allowed.
+ */
+export function addDays(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (
+    y === undefined || m === undefined || d === undefined ||
+    !Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)
+  ) {
+    return isoDate;
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+/**
+ * Arrival date for a leg: the leg date + 1 if `nextDayArrival`, else
+ * the leg date itself.
+ */
+export function arrivalDate(leg: Pick<FlightLeg, 'date' | 'nextDayArrival'>): string {
+  return leg.nextDayArrival ? addDays(leg.date, 1) : leg.date;
+}
+
 export interface FlightLeg {
   /** ISO 'YYYY-MM-DD' &mdash; UTC date of departure (out). */
   date: string;

@@ -90,6 +90,12 @@ export default function HomePage() {
     });
   }, []);
 
+  const reset = useCallback(() => {
+    setState(null);
+    setManualPick(null);
+    setError(null);
+  }, []);
+
   return (
     <main className="min-h-screen p-6 max-w-6xl mx-auto space-y-6">
       <DisclaimerModal />
@@ -101,7 +107,22 @@ export default function HomePage() {
         </p>
       </header>
 
-      <PdfDropzone onFiles={handleFiles} disabled={busy} />
+      {state || manualPick ? (
+        <div className="flex items-center justify-between">
+          <p className="text-sm opacity-70">
+            Showing results for <span className="font-medium">{state?.fileName ?? manualPick?.fileName}</span>.
+          </p>
+          <button
+            type="button"
+            onClick={reset}
+            className="text-sm rounded border border-slate-600 hover:bg-slate-800 px-3 py-1"
+          >
+            Convert another PDF
+          </button>
+        </div>
+      ) : (
+        <PdfDropzone onFiles={handleFiles} disabled={busy} />
+      )}
 
       {busy ? <p className="text-sm opacity-70">Parsing PDF…</p> : null}
       {error ? <p className="text-sm text-rose-300">Error: {error}</p> : null}
