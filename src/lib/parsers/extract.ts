@@ -8,7 +8,7 @@
 
 import type { Classification, ParsedDate } from './classify';
 import { NEXT_DAY_MARKER, isAirport } from './classify';
-import type { PilotFunction } from '@/types/flight';
+import { mapRoleTag } from './role-tags';
 
 export interface ExtractResult<T> {
   value: T | undefined;
@@ -200,32 +200,12 @@ export function extractLandings(c: Classification): { day: number | undefined; n
 /** Pilot function from a tag (angle-bracketed first; plain second;
  *  default 'FO'). Returns also whether the leg holder was pilot
  *  flying (only true when the angle-bracketed tag was present). */
-export function extractFunction(c: Classification): { fn: PilotFunction; pilotFlying: boolean | undefined } {
+export function extractFunction(c: Classification): { fn: ReturnType<typeof mapRoleTag>; pilotFlying: boolean | undefined } {
   const tag = c.pfTag ?? c.plainFuncTag;
   return {
-    fn: tag ? mapTag(tag) : 'FO',
+    fn: tag ? mapRoleTag(tag) : 'FO',
     pilotFlying: c.pfTag !== null ? true : undefined,
   };
-}
-
-function mapTag(tag: string): PilotFunction {
-  switch (tag) {
-    case 'PIC':
-    case 'CA':
-      return 'PIC';
-    case 'SIC':
-      return 'SIC';
-    case 'FO':
-      return 'FO';
-    case 'FOT':
-      return 'FOT';
-    case 'FOS':
-      return 'FOS';
-    case 'CRUISE':
-      return 'CRUISE';
-    default:
-      return 'OTHER';
-  }
 }
 
 export function ensureIso(d: ParsedDate | null): string | undefined {

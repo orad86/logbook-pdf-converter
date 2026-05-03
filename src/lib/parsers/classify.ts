@@ -7,6 +7,8 @@
  * The per-field extractors in `extract.ts` consume the result.
  */
 
+import { PLAIN_FUNC_TAG_RE } from './role-tags';
+
 const DATE_DDMMMYYYY = /^(\d{2})([A-Z]{3})(\d{4})$/;
 const DATE_DD_MM_YYYY = /^(\d{2})-(\d{2})-(\d{4})$/;
 const DATE_DD_SLASH_MM_YYYY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -22,7 +24,6 @@ const AIRPORT = /^[A-Z]{3,4}$/;
 // enough to exclude flight numbers like '01-2026/3'.
 const REG = /^[A-Z0-9]{1,5}-[A-Z0-9]{2,}$/;
 const PILOT_FLYING_TAG = /^<([A-Z]+)>$/;
-const PLAIN_FUNC_TAG = /^(PIC|SIC|FO|FOT|FOS|CRUISE|CA)$/;
 const INT_TOKEN = /^\d{1,4}$/;
 export const NEXT_DAY_MARKER = '+';
 
@@ -102,7 +103,7 @@ export const isAirport = (t: string): boolean => AIRPORT.test(t);
 export const isRegistration = (t: string): boolean => REG.test(t);
 export const isInt = (t: string): boolean => INT_TOKEN.test(t);
 export const matchPilotFlyingTag = (t: string): RegExpExecArray | null => PILOT_FLYING_TAG.exec(t);
-export const isPlainFuncTag = (t: string): boolean => PLAIN_FUNC_TAG.test(t);
+export const isPlainFuncTag = (t: string): boolean => PLAIN_FUNC_TAG_RE.test(t);
 
 /**
  * Classify every token in a row. The result is an indexed map; no token
