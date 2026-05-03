@@ -6,6 +6,7 @@ import ExtractionSummary from './ExtractionSummary';
 import FlightPreviewTable from './FlightPreviewTable';
 import ExportMenu from './ExportMenu';
 import DisclaimerModal from './DisclaimerModal';
+import UpdateToast from './UpdateToast';
 import { extractText, type PdfDocument } from '@/lib/pdf/extract-text';
 import { detectFormat } from '@/lib/parsers/detect';
 import { inputAdapters } from '@/lib/parsers/registry';
@@ -99,6 +100,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen p-6 max-w-6xl mx-auto space-y-6">
       <DisclaimerModal />
+      <UpdateToast />
       <header className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="" width={48} height={48} className="rounded-lg" />

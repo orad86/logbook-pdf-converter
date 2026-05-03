@@ -1,15 +1,23 @@
-/* Logbook PDF Converter — minimal service worker.
+/* Logbook PDF Converter — service worker template.
+ *
+ * scripts/build-sw.mjs substitutes logbook-pdf-0.2.0-12c6ac0 with the build's
+ * package.json version + git SHA on every prebuild, so deploys
+ * automatically invalidate previously-cached shells.
  *
  * Strategy: cache-first for app-shell assets and the SVG icon, network-
- * with-cache-fallback for navigations. Works for the static export.
- * Bumps CACHE on every release so old shells aren't served forever. */
+ * with-cache-fallback for navigations. */
 
-const CACHE = 'logbook-pdf-v1';
+const CACHE = 'logbook-pdf-0.2.0-12c6ac0';
 const SHELL = ['/', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
-  self.skipWaiting();
+  // Don't auto-skipWaiting; the page will postMessage('skipWaiting')
+  // once the user accepts the 'new version' toast.
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  // Navigation requests: try network first, fall back to cached shell.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -39,7 +46,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static: cache-first.
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     event.respondWith(
