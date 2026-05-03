@@ -18,6 +18,10 @@ The first-run disclaimer dismissal is also stored in `localStorage` (key `logboo
 
 No flight-leg content is persisted. The PDF you drop and the rows extracted from it live only in memory for the lifetime of that browser tab.
 
+## In-memory event log
+
+The app keeps a small (≤200 entries) ring buffer of structured events in memory: things like "PDF dropped, file size N bytes", "parser detected format X with confidence Y", "service worker registered", "uncaught render error". The buffer lives only in your browser tab and is cleared the moment you close it. **It is never uploaded.** It exists so that, when something goes wrong, you can use the debug pane (`?debug=1`) to copy a diagnostics blob to your clipboard and paste it into a GitHub issue. Field values are restricted to small primitives by convention &mdash; no PDF content, no flight data.
+
 ## Third parties
 
 None. The site fetches no third-party resources at runtime.
