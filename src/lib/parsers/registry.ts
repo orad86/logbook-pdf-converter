@@ -5,8 +5,9 @@
 
 import type { InputAdapter } from './types';
 import { challengeB744 } from './challenge-b744';
+import { eloC650 } from './elo-c650';
 
-export const inputAdapters: InputAdapter[] = [challengeB744];
+export const inputAdapters: InputAdapter[] = [challengeB744, eloC650];
 
 export function getAdapterById(id: string): InputAdapter | undefined {
   return inputAdapters.find((a) => a.id === id);
