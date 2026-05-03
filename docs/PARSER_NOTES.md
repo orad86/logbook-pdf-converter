@@ -74,7 +74,9 @@ Output: `isSimulator: true`, `from/to: 'SIM'`, `aircraftReg: 'SIM'`, `pilotFunct
 The structural approach handles tabular logbooks well. It does not handle:
 
 - Free-form prose logs (column-less narrative entries).
-- Multi-row legs where data is spread across visual rows. v1 expects one leg per row.
+- Multi-row legs where data is spread across visual rows. v0.2 expects one leg per row.
 - PDFs whose text layer is missing entirely (scanned-image-only PDFs need OCR; out of scope).
+- Equal-time same-day flights where IN equals OUT exactly. \`inferNextDayFromTimes\` returns `false` in that case (treats as same-day). Acceptable for a logbook, but a flight that genuinely begins and ends at the same minute on different days would mis-classify. The explicit `+` marker in the source PDF, when present, takes precedence and avoids the issue.
+- Ferry / positioning legs >24h. The duration synthesis in `extractTimes` clamps to a single calendar-day roll; the rare 25-hour flight would be reported as \~1h block. Pilots flying these regularly should set the block field manually post-import.
 
-If a real-world PDF doesn't parse, the right next step is usually a new shape recogniser or a small tweak to a field-assignment rule &mdash; not a forked parser.
+If a real-world PDF doesn't parse, the right next step is usually a new shape recogniser in \`classify.ts\` or a small tweak to a field-assignment rule in \`extract.ts\` &mdash; not a forked parser. The debug pane (\`?debug=1\`) gives you the raw bucketed rows + per-row classification to pin down the missing shape.
