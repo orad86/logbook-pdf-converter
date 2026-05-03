@@ -1,16 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const KEY = 'logbook-disclaimer-acknowledged';
 
 export default function DisclaimerModal() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(KEY) !== '1') setOpen(true);
-  }, []);
+  // Lazy initial state runs once on first render (client-only since this
+  // component is 'use client'). React 19's react-hooks/set-state-in-effect
+  // rule disallows the previous useEffect-then-setState pattern.
+  const [open, setOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(KEY) !== '1';
+  });
 
   function dismiss() {
     window.localStorage.setItem(KEY, '1');

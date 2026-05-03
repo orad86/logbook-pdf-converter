@@ -1,14 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind 4 uses a single @import directive. The legacy
+ * @tailwind base/components/utilities triple is replaced. */
+@import 'tailwindcss';
 
-:root {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
+@theme {
+  --color-background: #0f172a;
+  --color-foreground: #f1f5f9;
 }
 
 html,
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
