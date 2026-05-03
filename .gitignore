@@ -42,6 +42,12 @@ tests/fixtures/private/
 playwright-report/
 test-results/
 
+# Capacitor: ios/ is generated locally via `npx cap add ios`; thousands
+# of files and machine-specific paths. Each maintainer regenerates.
+# See docs/IOS.md.
+/ios/
+/android/
+
 # pdfjs worker copied at predev/prebuild time (version-stamped)
 public/pdf.worker.*.mjs
 public/pdf-worker-version.txt

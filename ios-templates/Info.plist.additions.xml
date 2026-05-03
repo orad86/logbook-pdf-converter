@@ -1,0 +1,43 @@
+<!--
+  Merge these keys into ios/App/App/Info.plist after `npx cap add ios`.
+  Capacitor ships a minimal Info.plist; Apple review will reject without:
+    - ITSAppUsesNonExemptEncryption (export compliance)
+    - CFBundleDisplayName (matches App Store listing)
+-->
+
+<key>ITSAppUsesNonExemptEncryption</key>
+<false/>
+
+<key>CFBundleDisplayName</key>
+<string>Logbook PDF</string>
+
+<key>UIRequiresFullScreen</key>
+<true/>
+
+<!-- Make app's Documents directory visible in the Files app so exported
+     CSV / JSON files saved via @capacitor/filesystem show up under
+     "On My iPhone → Logbook PDF". No user-facing permission prompt. -->
+<key>UIFileSharingEnabled</key>
+<true/>
+<key>LSSupportsOpeningDocumentsInPlace</key>
+<true/>
+
+<key>UIStatusBarStyle</key>
+<string>UIStatusBarStyleLightContent</string>
+<key>UIViewControllerBasedStatusBarAppearance</key>
+<false/>
+
+<!-- Lock orientation: this is a forms-heavy productivity app; rotation
+     adds nothing and the disclaimer / column-mapper modals look better
+     in portrait. Remove these two keys if you want rotation. -->
+<key>UISupportedInterfaceOrientations</key>
+<array>
+  <string>UIInterfaceOrientationPortrait</string>
+</array>
+<key>UISupportedInterfaceOrientations~ipad</key>
+<array>
+  <string>UIInterfaceOrientationPortrait</string>
+  <string>UIInterfaceOrientationPortraitUpsideDown</string>
+  <string>UIInterfaceOrientationLandscapeLeft</string>
+  <string>UIInterfaceOrientationLandscapeRight</string>
+</array>
