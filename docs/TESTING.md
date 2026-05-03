@@ -1,0 +1,53 @@
+# Testing
+
+## Stack
+
+- Vitest. `npm run test` (run once), `npm run test:watch`, `npm run test:coverage`.
+- TypeScript-first: `npm run typecheck` for the type contract.
+- Lint: `npm run lint` (Next + `@typescript-eslint`, strict, no `any`).
+- Build: `npm run build` (static export). Catches issues that type-check alone misses (unresolved imports, server-only APIs in client components).
+
+CI runs all four (`.github/workflows/ci.yml`) on every PR.
+
+## Fixture conventions
+
+Test fixtures live under `tests/fixtures/`.
+
+### Public fixtures (committed)
+
+- `build-pdf-doc.ts` &mdash; helper that turns row strings into a synthetic `PdfDocument` so parser tests use the same code path as a real pdfjs flow.
+- `<adapter>-rows.ts` &mdash; redacted golden row strings for each parser (`challenge-b744-rows.ts`, `elo-c650-rows.ts`).
+
+Redaction rules &mdash; **mandatory** before committing:
+
+- Pilot names &rarr; `PILOTA`, `PILOTB`, `PILOTC`, ...
+- Crew member names in COM / remark fields &rarr; `COMA`, `COMB`, ...
+- Licence numbers &rarr; `0000`.
+- Crew codes (`Crew KOR`) &rarr; `Crew XXX`.
+
+Real names must never appear in committed fixtures. Reviewers should reject any PR that adds plausibly-real personally-identifying strings.
+
+### Private fixtures (gitignored)
+
+- `tests/fixtures/private/` &mdash; drop real PDFs here for local development. The directory is gitignored. End-to-end "does this real PDF parse correctly?" verification happens locally.
+
+## What we test
+
+- **Parsers (high-risk, fixture-required).** Detect score, header/footer skip, first-row exactness, format-specific quirks (next-day arrival, pilot-flying flag, simulator rows), malformed-row tolerance.
+- **Exporters.** Header presence, derived columns, time/date format options, delimiter override, RFC-4180 escape.
+- **Custom mapping.** Reorder, hide, rename, forward-compat (unknown ids), full applied-CSV output, base-adapter immutability, persistence round-trip, corrupt-JSON recovery.
+- **Format detection.** Pick correct adapter per fixture, no-confidence fallback, sorted scores.
+- **Pure helpers.** `bucketRows`, `formatDate`, `formatTime`, `csvEscape`, `toCsv`.
+
+## What we don't test (yet)
+
+- The pdfjs runtime path. The bridge between `extractText()` and pdfjs is exercised manually (drop a real PDF in dev). Adding a fixture-PDF integration test is tracked as a future enhancement &mdash; the value is highest after the first parser regression that purely-text fixtures miss.
+- React component rendering. The components are thin glue over the tested library code. We rely on type-checking, lint, and the static-export build to catch component-level bugs. If a component grows non-trivial logic, add a JSDOM-based test alongside it.
+
+## Adding a parser test
+
+Always alongside the parser change in the same PR. See [`ADDING_AN_INPUT_FORMAT.md`](ADDING_AN_INPUT_FORMAT.md).
+
+## Adding an exporter test
+
+Always alongside the exporter change. See [`ADDING_AN_OUTPUT_FORMAT.md`](ADDING_AN_OUTPUT_FORMAT.md).
