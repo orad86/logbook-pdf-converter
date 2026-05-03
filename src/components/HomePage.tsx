@@ -99,12 +99,16 @@ export default function HomePage() {
   return (
     <main className="min-h-screen p-6 max-w-6xl mx-auto space-y-6">
       <DisclaimerModal />
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold">Logbook PDF Converter</h1>
-        <p className="text-sm opacity-70">
-          Drop your operator&rsquo;s flight-hours PDF to convert it into a logbook-ready CSV. Your file never leaves
-          this browser.
-        </p>
+      <header className="flex items-start gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon.svg" alt="" width={48} height={48} className="rounded-lg" />
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold leading-tight">Logbook PDF Converter</h1>
+          <p className="text-sm opacity-70">
+            Drop your operator&rsquo;s flight-hours PDF to convert it into a logbook-ready CSV. Your file never leaves
+            this browser.
+          </p>
+        </div>
       </header>
 
       {state || manualPick ? (
