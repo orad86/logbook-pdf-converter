@@ -6,6 +6,7 @@ import {
   resolveColumns,
   saveMapping,
   clearMapping,
+  validateMapping,
   type ColumnMapping,
 } from './custom-mapping';
 import { csvLogten } from './csv-logten';
@@ -156,6 +157,64 @@ describe('column mapping', () => {
       const storage = new MemStorage();
       storage.store.set('logbook-mapping/csv-logten', '{not json');
       expect(loadMapping(csvLogten.id, storage)).toBeNull();
+    });
+
+    it('returns null on JSON with the wrong shape', () => {
+      const storage = new MemStorage();
+      storage.store.set('logbook-mapping/csv-logten', JSON.stringify({ random: 'object' }));
+      expect(loadMapping(csvLogten.id, storage)).toBeNull();
+    });
+  });
+
+  describe('validateMapping', () => {
+    const valid: ColumnMapping = {
+      adapterId: 'csv-logten',
+      order: ['date', 'from'],
+      overrides: { date: { id: 'date', header: 'FlightDate' } },
+      options: { dateFormat: 'iso', timeFormat: 'hhmm', delimiter: ',', excludeSimulator: true },
+    };
+
+    it('accepts a valid mapping unchanged in shape', () => {
+      const r = validateMapping(JSON.parse(JSON.stringify(valid)));
+      expect(r).toEqual(valid);
+    });
+
+    it('rejects null / non-object input', () => {
+      expect(validateMapping(null)).toBeNull();
+      expect(validateMapping('a string')).toBeNull();
+      expect(validateMapping(42)).toBeNull();
+      expect(validateMapping([])).toBeNull();
+    });
+
+    it('rejects when adapterId is missing or empty', () => {
+      expect(validateMapping({ ...valid, adapterId: '' })).toBeNull();
+      const { adapterId: _, ...withoutId } = valid;
+      expect(validateMapping(withoutId)).toBeNull();
+    });
+
+    it('rejects non-string entries in order array', () => {
+      expect(validateMapping({ ...valid, order: ['date', 42] })).toBeNull();
+    });
+
+    it('rejects malformed overrides (missing id or wrong shape)', () => {
+      expect(validateMapping({ ...valid, overrides: { date: { foo: 'bar' } } })).toBeNull();
+      expect(validateMapping({ ...valid, overrides: { date: 'not-an-object' } })).toBeNull();
+    });
+
+    it('drops invalid option values silently (forward-compat)', () => {
+      const r = validateMapping({
+        ...valid,
+        options: { dateFormat: 'made-up', timeFormat: 'hhmm', delimiter: ',', excludeSimulator: true },
+      });
+      expect(r).not.toBeNull();
+      expect(r!.options.dateFormat).toBeUndefined();
+      expect(r!.options.timeFormat).toBe('hhmm');
+    });
+
+    it('drops unknown extra fields silently', () => {
+      const r = validateMapping({ ...valid, extra: 'thing', overrides: { ...valid.overrides, x: { id: 'x', somethingElse: 1 } } });
+      expect(r).not.toBeNull();
+      expect((r as unknown as { extra?: string }).extra).toBeUndefined();
     });
   });
 });
