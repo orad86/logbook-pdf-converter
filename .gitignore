@@ -38,6 +38,10 @@ yarn-error.log*
 # private fixtures (real-pilot PDFs — never commit)
 tests/fixtures/private/
 
+# Playwright artefacts
+playwright-report/
+test-results/
+
 # pdfjs worker copied at predev/prebuild time (version-stamped)
 public/pdf.worker.*.mjs
 public/pdf-worker-version.txt
