@@ -18,7 +18,7 @@
 
 import type { ColumnSpec } from './types';
 import { makeCsvAdapter } from './csv-adapter';
-import { formatDate, formatTime } from './format';
+import { formatDate, formatLandings, formatTime } from './format';
 
 const columns: ColumnSpec[] = [
   { id: 'date', header: 'FlightDate', project: (l, o) => formatDate(l.date, o.dateFormat) },
@@ -32,8 +32,8 @@ const columns: ColumnSpec[] = [
   { id: 'totalTime', header: 'TotalTime', project: (l, o) => formatTime(l.totalTime, o.timeFormat) },
   { id: 'night', header: 'Night', project: (l, o) => formatTime(l.night, o.timeFormat) },
   { id: 'actualInstrument', header: 'ActualInstrument', project: (l, o) => formatTime(l.ifr, o.timeFormat) },
-  { id: 'dayLandings', header: 'DayLandings', project: (l) => String(l.dayLandings ?? 0) },
-  { id: 'nightLandings', header: 'NightLandings', project: (l) => String(l.nightLandings ?? 0) },
+  { id: 'dayLandings', header: 'DayLandings', project: (l) => formatLandings(l.dayLandings) },
+  { id: 'nightLandings', header: 'NightLandings', project: (l) => formatLandings(l.nightLandings) },
   {
     id: 'pic',
     header: 'PIC',
