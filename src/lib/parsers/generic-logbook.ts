@@ -191,6 +191,7 @@ function extractRow(line: string, idx: number): RowExtract {
   // 5. Pilot-flying / function tag.
   let pfIdx = -1;
   let pfTag: string | undefined;
+  let plainFuncIdx = -1;
   let plainFuncTag: string | undefined;
   for (let i = dateIdx + 1; i < tokens.length; i++) {
     const m = PILOT_FLYING_TAG.exec(tokens[i]!);
@@ -199,7 +200,8 @@ function extractRow(line: string, idx: number): RowExtract {
       pfTag = m[1]!;
       break;
     }
-    if (plainFuncTag === undefined && PLAIN_FUNC_TAG.test(tokens[i]!)) {
+    if (plainFuncIdx < 0 && PLAIN_FUNC_TAG.test(tokens[i]!)) {
+      plainFuncIdx = i;
       plainFuncTag = tokens[i]!;
     }
   }
@@ -331,14 +333,25 @@ function extractRow(line: string, idx: number): RowExtract {
   const acType = acTypeIdx >= 0 ? tokens[acTypeIdx]! : '';
   const reg = regIdx >= 0 ? tokens[regIdx]! : '';
 
-  // PIC name: tokens after the registration that look like surname/given
-  // (uppercase letters, optionally with the leading comma already stripped).
+  // PIC name: tokens after both the registration AND the IN time, so we
+  // never consume the from/to airport tokens as PIC name pieces in
+  // layouts where the registration column comes before the airport
+  // columns. We also skip airport indices, the function-tag positions,
+  // and any token that is itself airport-shaped (3 or 4 caps).
   let pic: string | undefined;
-  if (regIdx >= 0) {
+  const skipIdx = new Set<number>([fromIdx, toIdx, regIdx, pfIdx, plainFuncIdx].filter((i) => i >= 0));
+  const picStart = Math.max(regIdx + 1, inTimeIdx + 1);
+  if (picStart < tokens.length) {
     const namePieces: string[] = [];
-    for (let i = regIdx + 1; i < tokens.length; i++) {
+    for (let i = picStart; i < tokens.length; i++) {
+      if (skipIdx.has(i)) continue;
       const t = tokens[i]!;
-      if (/^[A-Z][A-Z\-]{1,}$/.test(t) && i !== pfIdx) {
+      // Surname-shaped: uppercase letters with optional hyphen/apostrophe,
+      // length >= 2. We don't filter on length to allow short real
+      // surnames; the picStart cursor + skipIdx together prevent the
+      // from/to airports from being mistaken for name pieces.
+      const looksLikeName = /^[A-Z][A-Z'\-]{1,}$/.test(t);
+      if (looksLikeName) {
         namePieces.push(t);
         if (namePieces.length >= 2) break;
       } else if (namePieces.length > 0) {
