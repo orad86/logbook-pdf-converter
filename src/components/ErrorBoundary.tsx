@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { log } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -30,9 +31,10 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
-    // Privacy-safe: log to console only. No telemetry / no upload.
-    // Visible in DevTools for users supplying a bug report.
-    console.error('[logbook-pdf-converter] caught', error, info.componentStack);
+    // Privacy-safe: in-memory log + console mirror. Surfaces in the
+    // debug pane and can be copied via 'Copy diagnostics' for issue
+    // reports. Never uploaded.
+    log.error('ui.error_boundary.caught', { componentStack: info.componentStack ?? null }, error);
   }
 
   reset = () => this.setState({ error: null });

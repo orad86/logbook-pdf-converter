@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { extractText, type PdfDocument } from '@/lib/pdf/extract-text';
 import { detectFormat } from '@/lib/parsers/detect';
 import { inputAdapters } from '@/lib/parsers/registry';
+import { log } from '@/lib/logger';
 import type { FlightLeg, ParseWarning } from '@/types/flight';
 import type { InputAdapter } from '@/lib/parsers/types';
 
@@ -53,14 +54,26 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
     setError(null);
     try {
       const file = files[0]!;
+      log.info('pdf.dropped', { fileName: file.name, sizeBytes: file.size });
       const doc = await extractText(await file.arrayBuffer(), file.name);
+      log.info('pdf.extracted', { fileName: file.name, pages: doc.numPages });
       const det = detectFormat(doc);
       if (!det.adapter) {
+        log.warn('parser.detect.unsure', { fileName: file.name, topConfidence: det.confidence });
         setManualPick({ fileName: file.name, doc });
         setState(null);
         return;
       }
       const result = det.adapter.parse(doc);
+      log.info('parser.parse.done', {
+        adapterId: det.adapter.id,
+        confidence: det.confidence,
+        legCount: result.legs.length,
+        warningCount: result.warnings.length,
+      });
+      for (const w of result.warnings) {
+        log.warn('parser.warning', { location: w.location, message: w.message });
+      }
       setState({
         fileName: file.name,
         adapter: det.adapter,
@@ -72,6 +85,7 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
       });
       setManualPick(null);
     } catch (err) {
+      log.error('pdf.extract.failed', { fileName: files[0]?.name ?? '' }, err);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
