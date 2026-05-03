@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, formatTime, csvEscape, toCsv } from './format';
+import { formatDate, formatDistance, formatLandings, formatTime, csvEscape, toCsv } from './format';
 
 describe('formatDate', () => {
   it('returns ISO unchanged', () => {
@@ -39,6 +39,28 @@ describe('csvEscape', () => {
   });
   it('wraps values with newlines', () => {
     expect(csvEscape('a\nb', ',')).toBe('"a\nb"');
+  });
+});
+
+describe('formatLandings', () => {
+  it('returns empty string for undefined (closes review Med4)', () => {
+    expect(formatLandings(undefined)).toBe('');
+  });
+  it('preserves explicit zero', () => {
+    expect(formatLandings(0)).toBe('0');
+  });
+  it('renders positive integers', () => {
+    expect(formatLandings(3)).toBe('3');
+  });
+});
+
+describe('formatDistance', () => {
+  it('empty for undefined or zero', () => {
+    expect(formatDistance(undefined)).toBe('');
+    expect(formatDistance(0)).toBe('');
+  });
+  it('renders positive distances', () => {
+    expect(formatDistance(212)).toBe('212');
   });
 });
 

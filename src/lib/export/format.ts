@@ -30,6 +30,22 @@ export function formatTime(time: string | undefined, fmt: TimeFormat): string {
 }
 
 /**
+ * Landing-count projector. Returns empty string when the source PDF
+ * had no value (undefined) — distinct from `0` which means 'asserted
+ * zero landings'. Some logbook apps treat empty and 0 differently
+ * (empty = 'use my default', 0 = 'no landings on this leg'); the
+ * named profiles all share this projector via formatLandings.
+ */
+export function formatLandings(n: number | undefined): string {
+  return n === undefined ? '' : String(n);
+}
+
+/** Distance NM projector with the same empty-vs-zero semantics. */
+export function formatDistance(n: number | undefined): string {
+  return n === undefined || n === 0 ? '' : String(n);
+}
+
+/**
  * RFC 4180 CSV escaping. Wrap in quotes if value contains delimiter,
  * quote, or newline. Quotes inside are doubled.
  */
