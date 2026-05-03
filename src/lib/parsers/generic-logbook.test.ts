@@ -111,6 +111,28 @@ describe('genericLogbook adapter', () => {
       const overnight = result.legs.find((l) => l.from === 'LLCC' && l.to === 'LLAA');
       expect(overnight?.nextDayArrival).toBe(true);
     });
+    it('does not consume the from/to airports as PIC name (regression)', () => {
+      // In layout B the registration appears *before* the airports.
+      // A naive 'first uppercase token after reg' search would grab the
+      // airports as PIC name pieces. The PIC must never equal an airport
+      // pair from the same row.
+      for (const leg of result.legs) {
+        if (!leg.pic) continue;
+        const pieces = leg.pic.split(/[,\s]+/).filter(Boolean);
+        for (const piece of pieces) {
+          expect(piece).not.toBe(leg.from);
+          expect(piece).not.toBe(leg.to);
+        }
+      }
+    });
+
+    it('captures the COM name field (after the function tag) as PIC', () => {
+      // The fixture rows place a COM token (COMA / COMB) after <FO> / FO.
+      // That's the closest thing to a PIC name in this layout.
+      const first = result.legs[0];
+      expect(first?.pic).toMatch(/^COM[A-Z]+$/);
+    });
+
     it('skips the period-summary header and Powered-by footer', () => {
       const leak = result.legs.find(
         (l) => l.from === 'Position' || l.from === 'Powered' || l.from === 'Total',
