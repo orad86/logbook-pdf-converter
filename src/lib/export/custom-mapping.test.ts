@@ -28,7 +28,7 @@ const flight: FlightLeg = {
   isSimulator: false,
 };
 
-const blobText = (b: Blob) => new Response(b).text();
+const blobText = (b: Blob) => b.text();
 
 class MemStorage {
   store = new Map<string, string>();

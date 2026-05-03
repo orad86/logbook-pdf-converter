@@ -21,7 +21,7 @@ const flight: FlightLeg = {
   isSimulator: false,
 };
 
-const blobText = (b: Blob) => new Response(b).text();
+const blobText = (b: Blob) => b.text();
 
 describe('csv-safelog', () => {
   it('uses Safelog/Dauntless PascalCase column names', async () => {
