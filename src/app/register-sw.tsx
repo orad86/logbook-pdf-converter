@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { log } from '@/lib/logger';
 
 export const SW_UPDATE_EVENT = 'logbook-sw-update';
 
@@ -32,6 +33,7 @@ export default function RegisterSW() {
       navigator.serviceWorker
         .register('/sw.js')
         .then((reg) => {
+          log.info('sw.registered', { scope: reg.scope });
           // Newly registered, no controller yet — that's the first install,
           // not an update.
           if (!navigator.serviceWorker.controller) return;
@@ -43,13 +45,15 @@ export default function RegisterSW() {
             if (!next) return;
             next.addEventListener('statechange', () => {
               if (next.state === 'installed' && navigator.serviceWorker.controller) {
+                log.info('sw.update_available');
                 notifyUpdate(next);
               }
             });
           });
         })
-        .catch(() => {
+        .catch((err) => {
           // Failures here are non-fatal — the app works without offline support.
+          log.warn('sw.register_failed', { message: err instanceof Error ? err.message : String(err) });
         });
 
       // Reload when the new worker takes control after the user accepts.
