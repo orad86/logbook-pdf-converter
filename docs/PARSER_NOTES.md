@@ -1,58 +1,80 @@
 # Parser notes
 
-Per-format quirks and the why behind specific decisions. **Update this file alongside any parser change.** A regression note here is the cheapest insurance against future parser drift.
+The bundled parser is **source-agnostic**. It does not encode operator brand names, header strings, or column orders. **Update this file alongside any parser change.** A regression note here is the cheapest insurance against future drift.
 
-## Universal: row-text approach
+## Strategy
 
-Both parsers operate on row text built by `bucketRows()` (`src/lib/pdf/extract-text.ts`). pdfjs returns a stream of positioned tokens; bucketing by Y (with a 2-point tolerance) and sorting by X reconstructs visual rows. Each row is then joined with single spaces and matched by an anchored regex.
+Operator PDFs disagree on column order, header text, date format, and how they mark pilot-flying or next-day arrivals. They agree on a structural fact: every flight leg row contains:
 
-Why not coordinate parsing? A column-width shift in a future PDF release would break every column to the right of it. Row-text + regex tolerates small typesetting differences.
+- exactly one **date**, and
+- exactly two **airport codes**, and
+- two **clock times** (out, in), and
+- at least one **duration** (block / total).
 
-## Challenge Group B744 (`challenge-b744.ts`)
+The parser exploits that. For each row it classifies tokens by *shape* (date / time / airport / registration / pilot-flying tag / numeric / word) and extracts a `FlightLeg` from the *positions* of those shape-matched tokens. There are no hard-coded column numbers, no header magic strings.
 
-Source: an operator-issued "PILOT LOGBOOK" PDF.
+## Token shape recognisers
 
-Layout fingerprint:
+`src/lib/parsers/generic-logbook.ts` ships these:
 
-- Page header: `Challenge Group`, `Challenge Accepted`, `PILOT LOGBOOK`.
-- Date format: `DDMMMYYYY` (e.g. `05OCT2025`). All-caps three-letter month abbreviation.
-- Aircraft type column carries the operator's marker: `74F` (B744 freighter).
-- Registrations are `4X-IC*`.
-- **Next-day arrival marker:** the arrival time has a trailing ` +` (`02:22 +`).
-- **Multi-pilot time** (`Multi-Pilot Time` column) is the block time field this parser uses for `totalTime`. Operator semantics &mdash; the column is the canonical "block hours" for this airline.
-- **Sim training rows** have a different date format: `DD/MM/YY`, followed by `B744` and a single time (e.g. `14/10/25 B744 4:00`). They are emitted as `FlightLeg` with `isSimulator: true`, `from/to: 'SIM'`, and `aircraftReg: 'SIM'`.
-- The grand-total footer (`subtotal / 74F`, `GRAND TOTAL`) is filtered by the date prefilter: rows that don't start with a `DDMMMYYYY` token aren't even regex-matched.
+| Shape | Recogniser | Example |
+| --- | --- | --- |
+| Date (4-digit year) | `DDMMMYYYY`, `DD-MM-YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD` | `05OCT2025`, `2026-01-05` |
+| Date (2-digit year) | `DD/MM/YY`, `DD-MM-YY` | `14/10/25` (sim row) |
+| Time | `HH:mm` or `H:mm` | `06:55`, `5:29` |
+| Airport | 3 or 4 uppercase letters | `LLAA`, `JFK` |
+| Registration | `<X>-<Y>` with letters/digits | `XX-AAA`, `N12345-X` |
+| Pilot-flying tag | `<FUNC>` (literal angle brackets) | `<FO>`, `<PIC>` |
+| Plain function tag | `PIC \| SIC \| FO \| FOT \| FOS \| CRUISE \| CA` | `FO` |
+| Next-day marker | literal `+` after the in-time | `02:22 +` |
 
-Pitfalls:
+Adding a new shape is one constant + one branch in `extractRow()`.
 
-- The PIC name regex `[A-Z][A-Z\s,.\-]+?` rejects underscores. Don't use `CREW_A`-style placeholders in fixtures &mdash; mirror real `LASTNAME, FIRSTNAME` formatting.
-- The remarks column wraps onto subsequent visual rows in the source. Those wrap-rows fail the date prefilter and drop out, which is the correct behaviour for our output (we don't try to capture trailing remarks; they're already captured on the same data row via the role tag in parens).
-- Role tags in the remarks (`(FOT)`, `(CKR)`, `(CA)`) are noise from the *other* crew members, not the licence holder. The optional `(?<func>...)` capture is best-effort. The default fallback is `'FO'` &mdash; this is the only function the licence holder ever flies in this format.
+## Field assignment rules
 
-## ELO C650 (`elo-c650.ts`)
+Per row:
 
-Source: a per-leg-row crew-member report.
+1. **Date** = first date-shaped token.
+2. **From / To** = first two airport-shaped tokens after the date.
+3. **OUT** = first time-shaped token at index `< toIdx`.
+4. **IN** = first time-shaped token at index `> toIdx`.
+5. **Block / total** = first time-shaped token after IN that differs from IN. If the row repeats IN's value (some sources duplicate the time column for "in" and "block"), we walk past it. If no time follows IN at all, we synthesise from `IN - OUT` (handles overnight rolls).
+6. **Next-day arrival** = literal `+` after IN, OR inferred when `IN < OUT` minutes-of-day.
+7. **Aircraft type** = first short alphanumeric token between date and OUT that isn't a registration or airport. Falls back to the token immediately preceding the registration. Falls back to the token immediately after IN.
+8. **Registration** = first registration-shaped token.
+9. **Pilot flying** = `true` iff a `<FUNC>` (angle-bracketed) token exists in the row. Otherwise unset.
+10. **Pilot function** = the `FUNC` from the angle-bracketed tag, or the first plain function tag, or the default `'FO'`.
+11. **Day / night landings** = first two integer tokens after IN.
+12. **PIC** = up to two surname-shaped tokens after the registration.
 
-Layout fingerprint:
+## Sim / synthetic-training rows
 
-- Page header: `Flights by Crew Member`, `ELO - <NAME>`.
-- Date format: `DD-MM-YYYY` (e.g. `05-01-2026`).
-- Aircraft type: `C650` (Citation).
-- Registrations are `4X-C*`.
-- Airports are ICAO (4-letter), not IATA.
-- **Pilot-flying marker:** `<FO>` (with literal angle brackets) means the pilot was the pilot flying. Plain `FO` means pilot monitoring.
-- **No explicit next-day marker.** Inferred from `on < off` minutes-of-day.
+A row qualifies as a sim row when:
 
-Pitfalls:
+- the date uses an abbreviated 2-digit year (operators reserve compact dates for these rows), AND
+- the row has no airport pair, AND
+- the row has at least one time-shaped token (the duration).
 
-- The footer `Position marked between < and > designates pilot flying` and `Powered by TCPDF` lines look harmless but contain text that can confuse a hand-written regex; the date prefilter drops them.
-- The grand-total row (`153:15153:15 00:00 …`) starts with a time-like token, not a date, so the prefilter drops it.
-- ELO emits `00:00` for "zero hours" in night/IFR columns. The parser converts these to `undefined` so generated CSVs don't have meaningless `00:00` entries everywhere &mdash; clean output for the receiving logbook app.
-- Distance is in nautical miles when present, blank when not. The parser stores it as `distanceNm` only when present.
+Output: `isSimulator: true`, `from/to: 'SIM'`, `aircraftReg: 'SIM'`, `pilotFunction: 'OTHER'`. The 2-digit-year gate is what cleanly separates sim rows from report header lines (which always carry full 4-digit-year dates).
+
+## Tolerance
+
+- Rows that don't satisfy "1 date + 2 airports + 2 times + 1 duration" are skipped silently (they are headers, footers, table-row continuations, or unrelated text).
+- Rows that satisfy the structural minimum but produce a half-built leg push a warning and are skipped. The parser never throws.
 
 ## When you fix a parser bug
 
-1. Add a representative row to the fixture file (`tests/fixtures/<adapter>-rows.ts`). Redact crew names &mdash; the placeholder convention is `PILOTA` / `PILOTB` / `COMA` etc.
-2. Add an assertion to the parser test that the bug case now passes.
-3. Document the quirk in this file under the right section.
-4. The PR description should reference the source-PDF page/row that motivated the fix (without including the PDF itself; redact and describe).
+1. Add a representative line to `tests/fixtures/sample-rows.ts` (use the existing layout sections or add a new one).
+2. Add an assertion to `generic-logbook.test.ts` covering the bug case.
+3. Document the new heuristic in this file.
+4. The PR description should describe the source-PDF row that motivated the fix without quoting it verbatim &mdash; sanitise pilot/crew names and registrations before pasting any sample.
+
+## Limits
+
+The structural approach handles tabular logbooks well. It does not handle:
+
+- Free-form prose logs (column-less narrative entries).
+- Multi-row legs where data is spread across visual rows. v1 expects one leg per row.
+- PDFs whose text layer is missing entirely (scanned-image-only PDFs need OCR; out of scope).
+
+If a real-world PDF doesn't parse, the right next step is usually a new shape recogniser or a small tweak to a field-assignment rule &mdash; not a forked parser.

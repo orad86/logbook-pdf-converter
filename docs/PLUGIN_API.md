@@ -7,8 +7,8 @@ Both sides of the converter are registries: a list of adapters that share a cont
 ```ts
 // src/lib/parsers/types.ts
 export interface InputAdapter {
-  id: string;                                   // 'challenge-b744'
-  label: string;                                // 'Challenge Group — B744 pilot logbook'
+  id: string;                                   // 'generic-logbook'
+  label: string;                                // 'Generic flight logbook (auto-detected layout)'
   detect(doc: PdfDocument): number;             // 0..1 confidence
   parse(doc: PdfDocument): ParseResult;         // legs + warnings
 }
@@ -76,9 +76,10 @@ Mappings persist to `localStorage` keyed by `adapterId`. They can be exported as
 ```ts
 // src/lib/parsers/registry.ts
 export const inputAdapters: InputAdapter[] = [
-  challengeB744,
-  eloC650,
-  // add new adapters here
+  genericLogbook,
+  // add operator-specific adapters here only when the generic parser
+  // demonstrably can't handle a layout in the field
+
 ];
 ```
 

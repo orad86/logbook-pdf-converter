@@ -4,14 +4,14 @@ import type { FlightLeg } from '@/types/flight';
 
 const baseLeg: FlightLeg = {
   date: '2026-01-05',
-  from: 'LLBG',
-  to: 'HECA',
+  from: 'AAAA',
+  to: 'BBBB',
   outUtc: '06:55',
   inUtc: '08:05',
   nextDayArrival: false,
   totalTime: '01:10',
-  aircraftType: 'C650',
-  aircraftReg: '4X-CZB',
+  aircraftType: 'GEN1',
+  aircraftReg: 'XX-AAA',
   pic: 'PILOTA',
   pilotFunction: 'FO',
   dayLandings: 1,

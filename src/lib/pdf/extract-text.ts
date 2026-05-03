@@ -142,8 +142,8 @@ export async function extractText(
  * Within a row, items are sorted left-to-right by X. Rows are returned
  * top-to-bottom (largest Y first &mdash; PDF origin is bottom-left).
  *
- * Used by table parsers (Challenge, ELO) to recover row structure from
- * pdfjs's stream-of-tokens output.
+ * Used by table parsers to recover row structure from pdfjs's
+ * stream-of-tokens output.
  */
 export function bucketRows(items: PdfTextItem[], tolerance = 2): PdfTextItem[][] {
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);

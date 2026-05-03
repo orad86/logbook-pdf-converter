@@ -1,13 +1,17 @@
 /**
- * Input adapter registry. Adding a new operator format = one import + one
- * entry in this array. No other file changes.
+ * Input adapter registry.
+ *
+ * The bundled parser is source-agnostic — it extracts flight legs from
+ * any tabular PDF whose rows contain a date, two airport codes, two
+ * clock times, and a duration. Add operator-specific adapters here only
+ * when the generic parser demonstrably can't handle a layout in the
+ * field.
  */
 
 import type { InputAdapter } from './types';
-import { challengeB744 } from './challenge-b744';
-import { eloC650 } from './elo-c650';
+import { genericLogbook } from './generic-logbook';
 
-export const inputAdapters: InputAdapter[] = [challengeB744, eloC650];
+export const inputAdapters: InputAdapter[] = [genericLogbook];
 
 export function getAdapterById(id: string): InputAdapter | undefined {
   return inputAdapters.find((a) => a.id === id);

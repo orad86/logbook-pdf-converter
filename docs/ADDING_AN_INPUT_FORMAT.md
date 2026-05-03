@@ -1,5 +1,14 @@
 # Adding a new input format
 
+**First, try the generic parser.** It is source-agnostic and handles any tabular logbook PDF whose rows contain a date, two airport codes, two clock times, and a duration. If a real-world PDF doesn't parse correctly under `generic-logbook`, the right next step is usually a new shape recogniser or a small tweak to a field-assignment rule in `src/lib/parsers/generic-logbook.ts` &mdash; not a forked parser.
+
+Add a dedicated `InputAdapter` only when:
+
+- The source layout doesn't fit the structural assumptions (e.g. multi-row legs, free-form prose entries), AND
+- The change needed to make the generic parser handle it would weaken accuracy on other layouts.
+
+If you've decided a dedicated adapter is warranted, the steps below apply.
+
 A step-by-step. Should take ~30 minutes for an operator format with a clean tabular layout.
 
 ## 1. Get a redacted sample
