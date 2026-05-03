@@ -1,10 +1,10 @@
 {
   "name": "logbook-pdf-converter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "author": "Orad Eldar",
-  "description": "Convert pilot flight-hour PDFs into CSV/JSON for logbook apps (LogTen Pro, ForeFlight, MccPilotLog, AAFelog).",
+  "description": "Convert pilot flight-hour PDFs into CSV/JSON for logbook apps (LogTen Pro, ForeFlight, MccPilotLog, AAFelog, Safelog) plus a generic CSV and JSON. Fully client-side.",
   "scripts": {
     "predev": "node scripts/copy-pdf-worker.mjs && node scripts/generate-icons.mjs",
     "dev": "next dev",
@@ -12,7 +12,7 @@
     "build": "next build",
     "icons": "node scripts/generate-icons.mjs",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -22,25 +22,27 @@
     "node": ">=20"
   },
   "dependencies": {
-    "next": "14.2.35",
-    "pdfjs-dist": "4.7.76",
-    "react": "^18",
-    "react-dom": "^18"
+    "next": "^16.0.0",
+    "pdfjs-dist": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@eslint/eslintrc": "^3.3.5",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@typescript-eslint/eslint-plugin": "^8.59.0",
     "@typescript-eslint/parser": "^8.59.0",
-    "@vitest/coverage-v8": "^2.1.4",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^14.2.35",
+    "@vitest/coverage-v8": "^4.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
     "jsdom": "^25.0.1",
     "postcss": "^8",
     "sharp": "^0.34.5",
-    "tailwindcss": "^3.4.1",
+    "tailwindcss": "^4.0.0",
     "typescript": "^5",
-    "vitest": "^2.1.4"
+    "vitest": "^4.0.0"
   }
 }
