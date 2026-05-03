@@ -5,14 +5,14 @@ import type { FlightLeg } from '@/types/flight';
 
 const flight: FlightLeg = {
   date: '2026-01-05',
-  from: 'LLBG',
-  to: 'HECA',
+  from: 'AAAA',
+  to: 'BBBB',
   outUtc: '06:55',
   inUtc: '08:05',
   nextDayArrival: false,
   totalTime: '01:10',
-  aircraftType: 'C650',
-  aircraftReg: '4X-CZB',
+  aircraftType: 'GEN1',
+  aircraftReg: 'XX-AAA',
   pilotFunction: 'FO',
   pilotFlying: true,
   dayLandings: 1,
@@ -42,7 +42,7 @@ describe('json output', () => {
     const text = await blobText(jsonOutput.format([flight]));
     const parsed = JSON.parse(text);
     expect(parsed).toHaveLength(1);
-    expect(parsed[0]).toMatchObject({ date: '2026-01-05', from: 'LLBG', to: 'HECA' });
+    expect(parsed[0]).toMatchObject({ date: '2026-01-05', from: 'AAAA', to: 'BBBB' });
   });
 
   it('honours excludeSimulator', async () => {

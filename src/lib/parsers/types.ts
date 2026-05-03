@@ -10,8 +10,8 @@ import type { PdfDocument } from '@/lib/pdf/extract-text';
 import type { ParseResult } from '@/types/flight';
 
 export interface InputAdapter {
-  /** Stable identifier (`'challenge-b744'`, `'elo-c650'`). Used as the
-   *  registry key and persisted in saved column mappings. Never rename. */
+  /** Stable identifier (e.g. `'generic-logbook'`). Used as the registry
+   *  key and persisted in saved column mappings. Never rename. */
   id: string;
   /** Human label for the format picker. */
   label: string;

@@ -13,12 +13,11 @@ The canonical model is `src/types/flight.ts` (`FlightLeg`). Both registries are 
 
 ## High-risk files (parser changes need a test in the same PR)
 
-- `src/lib/parsers/challenge-b744.ts`
-- `src/lib/parsers/elo-c650.ts`
+- `src/lib/parsers/generic-logbook.ts` &mdash; the source-agnostic parser
 - `src/lib/parsers/detect.ts`
 - `src/lib/pdf/extract-text.ts`
 
-Every regex / Y-coordinate threshold / column heuristic needs a fixture-backed assertion in the matching `*.test.ts`. We only ship redacted golden fixtures; raw real-pilot PDFs live under the gitignored `tests/fixtures/private/`.
+The parser is **source-agnostic**: token-shape recognisers + position-based field assignment, no encoded operator branding or column order. Every recogniser tweak / new shape / field-assignment rule change needs a fixture-backed assertion in `generic-logbook.test.ts`. We only ship sanitized golden fixtures; raw real-pilot PDFs live under the gitignored `tests/fixtures/private/`.
 
 ## Workflow
 

@@ -25,7 +25,7 @@
 | `remarks` | `string?` | no | Free-form. |
 | `isSimulator` | `boolean` | yes | `true` for sim / synthetic training rows. |
 | `flightNumber` | `string?` | no | If the source provides one. |
-| `distanceNm` | `number?` | no | If the source provides one (ELO does). |
+| `distanceNm` | `number?` | no | If the source provides one. |
 
 ## Versioning
 

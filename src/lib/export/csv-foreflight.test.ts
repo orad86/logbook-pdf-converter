@@ -4,20 +4,20 @@ import type { FlightLeg } from '@/types/flight';
 
 const flight: FlightLeg = {
   date: '2026-01-05',
-  from: 'LLBG',
-  to: 'HECA',
+  from: 'AAAA',
+  to: 'BBBB',
   outUtc: '06:55',
   inUtc: '08:05',
   nextDayArrival: false,
   totalTime: '01:10',
   ifr: '00:55',
-  aircraftType: 'C650',
-  aircraftReg: '4X-CZB',
+  aircraftType: 'GEN1',
+  aircraftReg: 'XX-AAA',
   pic: 'PILOTA, FIRSTA',
   pilotFunction: 'FO',
   pilotFlying: true,
   dayLandings: 1,
-  flightNumber: '4XCZB',
+  flightNumber: 'XXAAA',
   distanceNm: 212,
   isSimulator: false,
 };
@@ -35,7 +35,7 @@ describe('csv-foreflight', () => {
 
   it('emits the route column', async () => {
     const csv = await blobText(csvForeflight.format([flight]));
-    expect(csv).toContain('LLBG HECA');
+    expect(csv).toContain('AAAA BBBB');
   });
 
   it("marks SIC: 'Self' when pilotFunction != PIC", async () => {

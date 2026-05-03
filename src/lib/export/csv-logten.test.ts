@@ -4,22 +4,22 @@ import type { FlightLeg } from '@/types/flight';
 
 const flight: FlightLeg = {
   date: '2026-01-05',
-  from: 'LLBG',
-  to: 'HECA',
+  from: 'AAAA',
+  to: 'BBBB',
   outUtc: '06:55',
   inUtc: '08:05',
   nextDayArrival: false,
   totalTime: '01:10',
   night: undefined,
   ifr: '00:55',
-  aircraftType: 'C650',
-  aircraftReg: '4X-CZB',
+  aircraftType: 'GEN1',
+  aircraftReg: 'XX-AAA',
   pic: 'PILOTA, FIRSTA',
   pilotFunction: 'FO',
   pilotFlying: true,
   dayLandings: 1,
   nightLandings: 0,
-  flightNumber: '4XCZB',
+  flightNumber: 'XXAAA',
   distanceNm: 212,
   isSimulator: false,
   remarks: 'COM REDACTED',
@@ -33,7 +33,7 @@ const sim: FlightLeg = {
   inUtc: '04:00',
   nextDayArrival: false,
   totalTime: '4:00',
-  aircraftType: 'B744',
+  aircraftType: 'GEN2',
   aircraftReg: 'SIM',
   pilotFunction: 'OTHER',
   isSimulator: true,
@@ -57,8 +57,8 @@ describe('csv-logten', () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain('Date');
     expect(lines[0]).toContain('Aircraft ID');
-    expect(lines[1]).toContain('LLBG');
-    expect(lines[1]).toContain('4X-CZB');
+    expect(lines[1]).toContain('AAAA');
+    expect(lines[1]).toContain('XX-AAA');
   });
 
   it('includes simulator rows when excludeSimulator: false', async () => {
