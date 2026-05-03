@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logbook PDF Converter">
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="#0ea5e9"/>
+
+  <!-- Paper airplane: a flight-themed mark for the converter -->
+  <g transform="translate(56 56)">
+    <!-- Main wing (left + bottom) -->
+    <path d="M16 224 L384 16 L240 376 L176 256 Z" fill="#ffffff"/>
+    <!-- Inner fold (right wing shadow) -->
+    <path d="M176 256 L240 376 L208 296 Z" fill="#bae6fd"/>
+    <!-- Trailing edge -->
+    <path d="M16 224 L176 256 L160 280 Z" fill="#e0f2fe"/>
+  </g>
+
+  <!-- Subtle 'document lines' band hinting at PDF source data -->
+  <g opacity="0.55">
+    <rect x="100" y="408" width="312" height="10" rx="5" fill="#ffffff"/>
+    <rect x="100" y="430" width="220" height="10" rx="5" fill="#ffffff"/>
+  </g>
+</svg>
