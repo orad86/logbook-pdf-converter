@@ -38,8 +38,9 @@ yarn-error.log*
 # private fixtures (real-pilot PDFs — never commit)
 tests/fixtures/private/
 
-# pdfjs worker copied at predev/prebuild time
-public/pdf.worker.min.mjs
+# pdfjs worker copied at predev/prebuild time (version-stamped)
+public/pdf.worker.*.mjs
+public/pdf-worker-version.txt
 
 # service worker rendered from sw.template.js at predev/prebuild
 public/sw.js
@@ -47,3 +48,4 @@ public/sw.js
 # generated PWA icons (rendered from public/icon.svg at predev/prebuild)
 public/icons/icon-*.png
 public/favicon.ico
+.vercel

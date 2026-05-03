@@ -7,6 +7,15 @@
  * works against the {@link PdfPage}/{@link PdfTextItem} types.
  */
 
+// Static import of pdfjs's legacy build. Static so Turbopack resolves
+// it at compile time (avoids the runtime async-loader/'module factory
+// not available' reconciliation issue that surfaces with dynamic
+// imports during HMR). The legacy build uses a lower ES target with
+// no async-iterator-on-ReadableStream dependency, which fixes the
+// 'undefined is not a function (near ...value of readableStream...)'
+// error on older Safari and embedded WebViews.
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+
 export interface PdfTextItem {
   str: string;
   /** PDF user-space x of the item's baseline-left, in points. */
@@ -68,21 +77,39 @@ let workerSrcOverride: string | null = null;
 
 /**
  * Override the pdfjs worker URL. Call this once before {@link extractText}.
- * Default: `/pdf.worker.min.mjs` (served from the static export's public dir;
- * a build script copies it from node_modules into `public/`).
+ * Default: fetch `/pdf-worker-version.txt` (written by
+ * `scripts/copy-pdf-worker.mjs`) and resolve to
+ * `/pdf.worker.<version>.mjs`. Version-stamping the worker URL ensures
+ * old service-worker caches can never serve a wrong-version worker
+ * (which would otherwise trip pdfjs's strict 'API does not match
+ * Worker version' check).
  */
 export function setPdfWorkerSrc(src: string): void {
   workerSrcOverride = src;
 }
 
+async function defaultWorkerSrc(): Promise<string> {
+  try {
+    const res = await fetch('/pdf-worker-version.txt', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const version = (await res.text()).trim();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`bad version '${version}'`);
+    return `/pdf.worker.${version}.mjs`;
+  } catch {
+    // If the version file isn't reachable (very old shell, weird host),
+    // fall back to the legacy path. May trigger a version mismatch on
+    // first-load-after-major-bump but only on browsers stuck offline.
+    return '/pdf.worker.min.mjs';
+  }
+}
+
 async function loadPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
-    pdfjsPromise = import('pdfjs-dist').then((mod) => {
-      const pdfjs = mod as unknown as PdfjsModule;
-      pdfjs.GlobalWorkerOptions.workerSrc =
-        workerSrcOverride ?? '/pdf.worker.min.mjs';
+    pdfjsPromise = (async () => {
+      const pdfjs = pdfjsLib as unknown as PdfjsModule;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerSrcOverride ?? (await defaultWorkerSrc());
       return pdfjs;
-    });
+    })();
   }
   return pdfjsPromise;
 }

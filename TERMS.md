@@ -25,3 +25,8 @@ The source code is released under the MIT license. See the `LICENSE` file in the
 ## Reporting problems
 
 Bugs, parser misses on a real PDF, or feature requests are welcome via GitHub issues. Redact any pilot or crew names before sharing a sample PDF.
+
+## Contact
+
+- **Developer**: Orad Eldar
+- **Email**: orad@aero-logic.org
