@@ -137,10 +137,16 @@ export async function extractText(
 }
 
 /**
- * Bucket text items into rows by their Y coordinate. Items whose Y differs
- * by less than {@link tolerance} (in points) are considered the same row.
- * Within a row, items are sorted left-to-right by X. Rows are returned
- * top-to-bottom (largest Y first &mdash; PDF origin is bottom-left).
+ * Bucket text items into rows by their Y coordinate. Items whose Y is
+ * within {@link tolerance} (in points) of the *running mean Y* of the
+ * current row are considered part of that row; otherwise a new row is
+ * opened. Within a row, items are sorted left-to-right by X. Rows are
+ * returned top-to-bottom (largest Y first — PDF origin is bottom-left).
+ *
+ * The running-mean approach handles real-world PDFs where the first
+ * item of a visual row can be a superscript or slightly mis-baselined
+ * fragment. Anchoring to that first item's Y (the previous behaviour)
+ * could split such rows in two.
  *
  * Used by table parsers to recover row structure from pdfjs's
  * stream-of-tokens output.
@@ -148,13 +154,16 @@ export async function extractText(
 export function bucketRows(items: PdfTextItem[], tolerance = 2): PdfTextItem[][] {
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
   const rows: PdfTextItem[][] = [];
+  const runningMean: number[] = [];
   for (const it of sorted) {
-    const lastRow = rows[rows.length - 1];
-    const lastRowY = lastRow?.[0]?.y;
-    if (lastRow && lastRowY !== undefined && Math.abs(lastRowY - it.y) <= tolerance) {
-      lastRow.push(it);
+    const last = rows[rows.length - 1];
+    const mean = runningMean[runningMean.length - 1];
+    if (last && mean !== undefined && Math.abs(mean - it.y) <= tolerance) {
+      last.push(it);
+      runningMean[runningMean.length - 1] = (mean * (last.length - 1) + it.y) / last.length;
     } else {
       rows.push([it]);
+      runningMean.push(it.y);
     }
   }
   for (const row of rows) row.sort((a, b) => a.x - b.x);
