@@ -26,6 +26,7 @@ See:
 | ForeFlight Logbook | `csv-foreflight` |
 | MccPilotLog | `csv-mccpilotlog` |
 | AAFelog | `csv-aafelog` |
+| Safelog (Dauntless) | `csv-safelog` |
 | Generic CSV (every field) | `csv-generic` |
 | JSON | `json` |
 
