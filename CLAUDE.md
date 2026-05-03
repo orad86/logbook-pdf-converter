@@ -1,0 +1,37 @@
+# Agent notes &mdash; logbook-pdf-converter
+
+Concise guidance for agents editing this repo. Full design lives in `docs/`.
+
+## Architecture in one diagram
+
+```
+PDF ──► InputAdapter ──► FlightLeg[] (canonical) ──► OutputAdapter ──► CSV/JSON
+        registry.ts                                  registry.ts
+```
+
+The canonical model is `src/types/flight.ts` (`FlightLeg`). Both registries are pure additions &mdash; new adapters never modify existing files beyond a one-line import in their registry.
+
+## High-risk files (parser changes need a test in the same PR)
+
+- `src/lib/parsers/challenge-b744.ts`
+- `src/lib/parsers/elo-c650.ts`
+- `src/lib/parsers/detect.ts`
+- `src/lib/pdf/extract-text.ts`
+
+Every regex / Y-coordinate threshold / column heuristic needs a fixture-backed assertion in the matching `*.test.ts`. We only ship redacted golden fixtures; raw real-pilot PDFs live under the gitignored `tests/fixtures/private/`.
+
+## Workflow
+
+- **Conventional Commits** (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`).
+- **One PR per feature.** No stacking. If B depends on A, A merges first.
+- **Squash-merge** to `main`. Each PR ends as one commit.
+- **CI required:** typecheck + lint + test on every PR.
+- **No deps without a specific reason.** This app is deliberately small: `next`, `react`, `pdfjs-dist`, dev toolchain only.
+
+## House rules
+
+- Strict TS. `@typescript-eslint/no-explicit-any: error`. If you need `any`, write a comment explaining why.
+- No emojis in source or docs unless explicitly asked.
+- All work is client-side. Do not introduce server routes or external network calls &mdash; the privacy claim ("PDFs never leave your browser") must stay accurate.
+- Parser changes must update `docs/PARSER_NOTES.md` alongside the code.
+- Adding a `FlightLeg` field requires bumping `MODEL_VERSION` and updating `docs/MODEL.md`.
