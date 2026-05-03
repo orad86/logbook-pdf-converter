@@ -6,7 +6,9 @@
   "author": "Orad Eldar",
   "description": "Convert pilot flight-hour PDFs into CSV/JSON for logbook apps (LogTen Pro, ForeFlight, MccPilotLog, AAFelog).",
   "scripts": {
+    "predev": "node scripts/copy-pdf-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-pdf-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
