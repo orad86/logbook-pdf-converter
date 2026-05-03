@@ -7,6 +7,7 @@ import FlightPreviewTable from './FlightPreviewTable';
 import ExportMenu from './ExportMenu';
 import DisclaimerModal from './DisclaimerModal';
 import UpdateToast from './UpdateToast';
+import DebugPane from './DebugPane';
 import { extractText, type PdfDocument } from '@/lib/pdf/extract-text';
 import { detectFormat } from '@/lib/parsers/detect';
 import { inputAdapters } from '@/lib/parsers/registry';
@@ -17,9 +18,17 @@ interface ExtractionState {
   fileName: string;
   adapter: InputAdapter;
   confidence: number;
+  doc: PdfDocument;
   legs: FlightLeg[];
   warnings: ParseWarning[];
   selected: Set<number>;
+}
+
+/** Lazy-init: read ?debug=1 from URL once on mount. Production-only
+ *  visibility, no telemetry. */
+function isDebugMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('debug') === '1';
 }
 
 export default function HomePage() {
@@ -27,6 +36,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [manualPick, setManualPick] = useState<{ fileName: string; doc: PdfDocument } | null>(null);
+  const [debug] = useState(isDebugMode);
 
   const handleFiles = useCallback(async (files: File[]) => {
     setBusy(true);
@@ -45,6 +55,7 @@ export default function HomePage() {
         fileName: file.name,
         adapter: det.adapter,
         confidence: det.confidence,
+        doc,
         legs: result.legs,
         warnings: result.warnings,
         selected: new Set(result.legs.map((l, i) => (l.isSimulator ? -1 : i)).filter((i) => i >= 0)),
@@ -65,6 +76,7 @@ export default function HomePage() {
         fileName: manualPick.fileName,
         adapter,
         confidence: 0,
+        doc: manualPick.doc,
         legs: result.legs,
         warnings: result.warnings,
         selected: new Set(result.legs.map((l, i) => (l.isSimulator ? -1 : i)).filter((i) => i >= 0)),
@@ -172,6 +184,7 @@ export default function HomePage() {
             sourceFileName={state.fileName}
             legs={state.legs.filter((_, i) => state.selected.has(i))}
           />
+          {debug ? <DebugPane doc={state.doc} legs={state.legs} warnings={state.warnings} /> : null}
         </>
       ) : null}
     </main>
