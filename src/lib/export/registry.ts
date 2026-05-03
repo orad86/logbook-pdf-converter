@@ -8,12 +8,16 @@ import { csvLogten } from './csv-logten';
 import { csvForeflight } from './csv-foreflight';
 import { csvMccpilotlog } from './csv-mccpilotlog';
 import { csvAafelog } from './csv-aafelog';
+import { csvGeneric } from './csv-generic';
+import { jsonOutput } from './json';
 
 export const outputAdapters: OutputAdapter[] = [
   csvLogten,
   csvForeflight,
   csvMccpilotlog,
   csvAafelog,
+  csvGeneric,
+  jsonOutput,
 ];
 
 export function getOutputAdapterById(id: string): OutputAdapter | undefined {
