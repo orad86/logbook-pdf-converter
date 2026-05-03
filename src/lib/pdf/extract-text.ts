@@ -1,0 +1,162 @@
+/**
+ * Client-side PDF text extraction via pdfjs-dist.
+ *
+ * Returns positioned text items per page so parsers can bucket them by
+ * Y-coordinate into rows and sort by X within a row. This is the only
+ * file in the repo that talks to pdfjs directly &mdash; everything else
+ * works against the {@link PdfPage}/{@link PdfTextItem} types.
+ */
+
+export interface PdfTextItem {
+  str: string;
+  /** PDF user-space x of the item's baseline-left, in points. */
+  x: number;
+  /** PDF user-space y of the item's baseline (origin = bottom-left of page). */
+  y: number;
+  /** Item width in points. */
+  width: number;
+  /** Item height in points. */
+  height: number;
+  /** Font size in points. */
+  fontSize: number;
+}
+
+export interface PdfPage {
+  pageNumber: number;
+  width: number;
+  height: number;
+  items: PdfTextItem[];
+}
+
+export interface PdfDocument {
+  fileName: string;
+  numPages: number;
+  pages: PdfPage[];
+  /** Concatenated plain text of every page, useful for format detection. */
+  fullText: string;
+}
+
+interface PdfjsTextItem {
+  str: string;
+  width: number;
+  height: number;
+  transform: [number, number, number, number, number, number];
+}
+
+interface PdfjsViewport {
+  width: number;
+  height: number;
+}
+
+interface PdfjsPage {
+  getViewport(opts: { scale: number }): PdfjsViewport;
+  getTextContent(): Promise<{ items: PdfjsTextItem[] }>;
+}
+
+interface PdfjsDocument {
+  numPages: number;
+  getPage(n: number): Promise<PdfjsPage>;
+}
+
+interface PdfjsModule {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument(src: { data: ArrayBuffer }): { promise: Promise<PdfjsDocument> };
+}
+
+let pdfjsPromise: Promise<PdfjsModule> | null = null;
+let workerSrcOverride: string | null = null;
+
+/**
+ * Override the pdfjs worker URL. Call this once before {@link extractText}.
+ * Default: `/pdf.worker.min.mjs` (served from the static export's public dir;
+ * a build script copies it from node_modules into `public/`).
+ */
+export function setPdfWorkerSrc(src: string): void {
+  workerSrcOverride = src;
+}
+
+async function loadPdfjs(): Promise<PdfjsModule> {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import('pdfjs-dist').then((mod) => {
+      const pdfjs = mod as unknown as PdfjsModule;
+      pdfjs.GlobalWorkerOptions.workerSrc =
+        workerSrcOverride ?? '/pdf.worker.min.mjs';
+      return pdfjs;
+    });
+  }
+  return pdfjsPromise;
+}
+
+/**
+ * Extract positioned text items from a PDF supplied as an ArrayBuffer.
+ * Browser-only &mdash; pdfjs uses a Worker.
+ */
+export async function extractText(
+  buffer: ArrayBuffer,
+  fileName: string,
+): Promise<PdfDocument> {
+  const pdfjs = await loadPdfjs();
+  const doc = await pdfjs.getDocument({ data: buffer }).promise;
+  const pages: PdfPage[] = [];
+  const textParts: string[] = [];
+
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+
+    const items: PdfTextItem[] = content.items.map((it) => {
+      const [a, , , d, e, f] = it.transform;
+      const fontSize = Math.hypot(a, d) || d;
+      return {
+        str: it.str,
+        x: e,
+        y: f,
+        width: it.width,
+        height: it.height,
+        fontSize,
+      };
+    });
+
+    pages.push({
+      pageNumber: i,
+      width: viewport.width,
+      height: viewport.height,
+      items,
+    });
+
+    textParts.push(items.map((it) => it.str).join(' '));
+  }
+
+  return {
+    fileName,
+    numPages: doc.numPages,
+    pages,
+    fullText: textParts.join('\n'),
+  };
+}
+
+/**
+ * Bucket text items into rows by their Y coordinate. Items whose Y differs
+ * by less than {@link tolerance} (in points) are considered the same row.
+ * Within a row, items are sorted left-to-right by X. Rows are returned
+ * top-to-bottom (largest Y first &mdash; PDF origin is bottom-left).
+ *
+ * Used by table parsers (Challenge, ELO) to recover row structure from
+ * pdfjs's stream-of-tokens output.
+ */
+export function bucketRows(items: PdfTextItem[], tolerance = 2): PdfTextItem[][] {
+  const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
+  const rows: PdfTextItem[][] = [];
+  for (const it of sorted) {
+    const lastRow = rows[rows.length - 1];
+    const lastRowY = lastRow?.[0]?.y;
+    if (lastRow && lastRowY !== undefined && Math.abs(lastRowY - it.y) <= tolerance) {
+      lastRow.push(it);
+    } else {
+      rows.push([it]);
+    }
+  }
+  for (const row of rows) row.sort((a, b) => a.x - b.x);
+  return rows;
+}
