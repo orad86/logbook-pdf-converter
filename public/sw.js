@@ -1,13 +1,13 @@
 /* Logbook PDF Converter — service worker template.
  *
- * scripts/build-sw.mjs substitutes logbook-pdf-0.2.0-8cb17ed with the build's
+ * scripts/build-sw.mjs substitutes logbook-pdf-0.2.0-2eed741 with the build's
  * package.json version + git SHA on every prebuild, so deploys
  * automatically invalidate previously-cached shells.
  *
  * Strategy: cache-first for app-shell assets and the SVG icon, network-
  * with-cache-fallback for navigations. */
 
-const CACHE = 'logbook-pdf-0.2.0-8cb17ed';
+const CACHE = 'logbook-pdf-0.2.0-2eed741';
 const SHELL = ['/', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
