@@ -18,6 +18,7 @@ See:
 - [`docs/ADDING_AN_INPUT_FORMAT.md`](docs/ADDING_AN_INPUT_FORMAT.md) / [`docs/ADDING_AN_OUTPUT_FORMAT.md`](docs/ADDING_AN_OUTPUT_FORMAT.md) &mdash; contributor walkthroughs
 - [`docs/TESTING.md`](docs/TESTING.md) &mdash; fixtures + redaction + CI
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) &mdash; static-host options, SW cache versioning, rollback
+- [`docs/IOS.md`](docs/IOS.md) &mdash; Capacitor iOS wrapper setup + App Store submission notes
 
 ## Supported export formats
 
