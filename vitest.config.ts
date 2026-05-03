@@ -6,14 +6,21 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, './src') },
   },
   test: {
+    // Default 'node' for library tests (Node's Blob has .text() / Response).
+    // Component tests opt into jsdom via a /** @vitest-environment jsdom */
+    // pragma at the top of the file.
     environment: 'node',
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tests/**/*.test.ts'],
+    globals: true,
+    setupFiles: ['./tests/setup.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'tests/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['src/lib/**/*.ts', 'src/types/**/*.ts'],
-      // Library-side floor. Component tests land in PR-C4 and will lift
-      // the per-file inclusion + introduce a separate UI-side threshold.
       thresholds: {
         statements: 80,
         branches: 75,
