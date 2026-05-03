@@ -17,7 +17,7 @@ const baseLeg: FlightLeg = {
   dayLandings: 1,
   isSimulator: false,
 };
-const blobText = (b: Blob) => new Response(b).text();
+const blobText = (b: Blob) => b.text();
 
 describe('csv-mccpilotlog', () => {
   it('uses MccPilotLog `m*` column names', async () => {
