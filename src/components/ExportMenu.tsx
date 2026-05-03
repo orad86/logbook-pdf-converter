@@ -3,7 +3,12 @@
 import { useState } from 'react';
 import type { FlightLeg } from '@/types/flight';
 import { outputAdapters } from '@/lib/export/registry';
-import { applyMapping, defaultMappingFor, loadMapping, type ColumnMapping } from '@/lib/export/custom-mapping';
+import {
+  applyMapping,
+  defaultMappingFor,
+  loadMapping,
+  type ColumnMapping,
+} from '@/lib/export/custom-mapping';
 import ColumnMapperModal from './ColumnMapperModal';
 
 interface Props {
@@ -12,12 +17,28 @@ interface Props {
   sourceFileName: string;
 }
 
+/** Initial state: every adapter's persisted mapping (or its default).
+ *  Reading once at first render avoids the React-19 forbidden pattern
+ *  of synchronising prop-derived state via useEffect. */
+function buildInitialMappings(): Record<string, ColumnMapping> {
+  const out: Record<string, ColumnMapping> = {};
+  for (const a of outputAdapters) {
+    out[a.id] = loadMapping(a.id) ?? defaultMappingFor(a);
+  }
+  return out;
+}
+
 export default function ExportMenu({ legs, sourceFileName }: Props) {
   const [adapterId, setAdapterId] = useState<string>(outputAdapters[0]!.id);
+  // One source of truth for every profile's mapping. The modal calls
+  // onSave with a new mapping, we update this record + persist. Closes
+  // review M3 (modal saves now reflect immediately in the parent's
+  // download flow without a remount).
+  const [mappings, setMappings] = useState<Record<string, ColumnMapping>>(buildInitialMappings);
   const [showModal, setShowModal] = useState(false);
 
   const adapter = outputAdapters.find((a) => a.id === adapterId)!;
-  const mapping: ColumnMapping = loadMapping(adapter.id) ?? defaultMappingFor(adapter);
+  const mapping = mappings[adapterId] ?? defaultMappingFor(adapter);
 
   function download() {
     const final = applyMapping(adapter, mapping);
@@ -67,7 +88,16 @@ export default function ExportMenu({ legs, sourceFileName }: Props) {
       {showModal ? (
         <ColumnMapperModal
           adapter={adapter}
-          onClose={() => setShowModal(false)}
+          mapping={mapping}
+          onSave={(next) => {
+            setMappings((prev) => ({ ...prev, [next.adapterId]: next }));
+            setShowModal(false);
+          }}
+          onResetToDefaults={() => {
+            const fresh = defaultMappingFor(adapter);
+            setMappings((prev) => ({ ...prev, [adapter.id]: fresh }));
+          }}
+          onCancel={() => setShowModal(false)}
         />
       ) : null}
     </section>
