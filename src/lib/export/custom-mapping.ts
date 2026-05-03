@@ -117,6 +117,66 @@ export function applyMapping(
   };
 }
 
+/* ------------ structural validator ------------ */
+
+const VALID_DATE_FORMATS = new Set(['iso', 'us', 'eu']);
+const VALID_TIME_FORMATS = new Set(['hhmm', 'decimal']);
+const VALID_DELIMITERS = new Set([',', ';', '\t']);
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Structurally validate an unknown value as a {@link ColumnMapping}.
+ * Returns the value (narrowed) on success, or null on any structural
+ * defect. Unknown keys at any level are dropped silently — the format
+ * stays forward-compatible with future adapter versions.
+ *
+ * Used by both `loadMapping()` (localStorage path) and
+ * ColumnMapperModal's import-JSON flow. Replaces the previous
+ * 'JSON.parse + cast' which would propagate garbage state.
+ */
+export function validateMapping(input: unknown): ColumnMapping | null {
+  if (!isObject(input)) return null;
+  if (typeof input.adapterId !== 'string' || input.adapterId.length === 0) return null;
+
+  if (!Array.isArray(input.order)) return null;
+  const order: string[] = [];
+  for (const entry of input.order) {
+    if (typeof entry !== 'string') return null;
+    order.push(entry);
+  }
+
+  if (!isObject(input.overrides)) return null;
+  const overrides: Record<string, ColumnOverride> = {};
+  for (const [key, raw] of Object.entries(input.overrides)) {
+    if (!isObject(raw)) return null;
+    if (typeof raw.id !== 'string') return null;
+    const ov: ColumnOverride = { id: raw.id };
+    if (typeof raw.header === 'string') ov.header = raw.header;
+    if (typeof raw.hidden === 'boolean') ov.hidden = raw.hidden;
+    overrides[key] = ov;
+  }
+
+  if (!isObject(input.options)) return null;
+  const options: ExportOptions = {};
+  if (typeof input.options.dateFormat === 'string' && VALID_DATE_FORMATS.has(input.options.dateFormat)) {
+    options.dateFormat = input.options.dateFormat as ExportOptions['dateFormat'];
+  }
+  if (typeof input.options.timeFormat === 'string' && VALID_TIME_FORMATS.has(input.options.timeFormat)) {
+    options.timeFormat = input.options.timeFormat as ExportOptions['timeFormat'];
+  }
+  if (typeof input.options.delimiter === 'string' && VALID_DELIMITERS.has(input.options.delimiter)) {
+    options.delimiter = input.options.delimiter as ExportOptions['delimiter'];
+  }
+  if (typeof input.options.excludeSimulator === 'boolean') {
+    options.excludeSimulator = input.options.excludeSimulator;
+  }
+
+  return { adapterId: input.adapterId, order, overrides, options };
+}
+
 /* ------------ persistence ------------ */
 
 interface StorageLike {
@@ -136,8 +196,8 @@ export function loadMapping(adapterId: string, storage: StorageLike | null = saf
   const raw = storage.getItem(STORAGE_PREFIX + adapterId);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as ColumnMapping;
-    if (parsed.adapterId !== adapterId) return null;
+    const parsed = validateMapping(JSON.parse(raw));
+    if (!parsed || parsed.adapterId !== adapterId) return null;
     return parsed;
   } catch {
     return null;

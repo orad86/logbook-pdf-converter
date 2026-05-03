@@ -5,6 +5,7 @@ import type { OutputAdapter } from '@/lib/export/types';
 import {
   clearMapping,
   saveMapping,
+  validateMapping,
   type ColumnMapping,
 } from '@/lib/export/custom-mapping';
 import { useModalA11y } from './useModalA11y';
@@ -80,16 +81,23 @@ export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToD
     setError(null);
     const reader = new FileReader();
     reader.onload = () => {
+      let raw: unknown;
       try {
-        const parsed = JSON.parse(String(reader.result)) as ColumnMapping;
-        if (parsed.adapterId !== adapter.id) {
-          setError(`Mapping is for ${parsed.adapterId}, not ${adapter.id}.`);
-          return;
-        }
-        setDraft(parsed);
+        raw = JSON.parse(String(reader.result));
       } catch {
         setError('Could not parse mapping JSON.');
+        return;
       }
+      const parsed = validateMapping(raw);
+      if (!parsed) {
+        setError('Mapping JSON has the wrong shape.');
+        return;
+      }
+      if (parsed.adapterId !== adapter.id) {
+        setError(`Mapping is for ${parsed.adapterId}, not ${adapter.id}.`);
+        return;
+      }
+      setDraft(parsed);
     };
     reader.readAsText(file);
   }
