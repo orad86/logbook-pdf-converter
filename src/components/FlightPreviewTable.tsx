@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { FlightLeg } from '@/types/flight';
+import { arrivalDate, type FlightLeg } from '@/types/flight';
 
 interface Props {
   legs: FlightLeg[];
@@ -61,7 +61,14 @@ export default function FlightPreviewTable({ legs, selected, onToggle, onToggleA
                 </td>
                 <td className="p-2">{l.date}</td>
                 <td className="p-2">{l.from}</td>
-                <td className="p-2">{l.to}{l.nextDayArrival ? <span className="opacity-60"> +1</span> : null}</td>
+                <td className="p-2">
+                  {l.to}
+                  {l.nextDayArrival ? (
+                    <span className="opacity-60 ml-1" title={`Arrival date ${arrivalDate(l)}`}>
+                      ({arrivalDate(l)})
+                    </span>
+                  ) : null}
+                </td>
                 <td className="p-2">{l.outUtc}</td>
                 <td className="p-2">{l.inUtc}</td>
                 <td className="p-2 tabular-nums">{l.totalTime}</td>
