@@ -6,8 +6,9 @@
 import type { OutputAdapter } from './types';
 import { csvLogten } from './csv-logten';
 import { csvForeflight } from './csv-foreflight';
+import { csvMccpilotlog } from './csv-mccpilotlog';
 
-export const outputAdapters: OutputAdapter[] = [csvLogten, csvForeflight];
+export const outputAdapters: OutputAdapter[] = [csvLogten, csvForeflight, csvMccpilotlog];
 
 export function getOutputAdapterById(id: string): OutputAdapter | undefined {
   return outputAdapters.find((a) => a.id === id);
