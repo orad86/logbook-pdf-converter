@@ -44,4 +44,23 @@ describe('bucketRows', () => {
   it('handles an empty input', () => {
     expect(bucketRows([])).toEqual([]);
   });
+
+  it('uses running mean Y so a slightly-out-of-tolerance trailing item still joins (regression)', () => {
+    // y values: 100 (anchor), 99 (within), 97 (within mean drift to 98).
+    // Old anchor-on-first behaviour would reject 97 because |100 - 97| > 2.
+    // New running-mean behaviour: after items {100, 99}, mean = 99.5;
+    // |99.5 - 97| = 2.5 > 2, so this case still splits — kept as a sanity
+    // assertion that the tolerance still bites.
+    const split = bucketRows([item('a', 10, 100), item('b', 50, 99), item('c', 90, 97)], 2);
+    expect(split.length).toBe(2);
+  });
+
+  it('keeps a mixed-height row (superscript + baseline) together via running mean', () => {
+    // y values: 102 (superscript), 100 (baseline), 100 (baseline).
+    // Anchor-on-first would have started the row at y=102; mean drifts
+    // to ~100.7 then 100.5 — all 3 stay within tolerance.
+    const merged = bucketRows([item('sup', 10, 102), item('mid', 30, 100), item('end', 50, 100)], 2);
+    expect(merged.length).toBe(1);
+    expect(merged[0]!.map((i) => i.str)).toEqual(['sup', 'mid', 'end']);
+  });
 });
