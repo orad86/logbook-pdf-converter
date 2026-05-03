@@ -31,6 +31,19 @@ Real names must never appear in committed fixtures. Reviewers should reject any 
 
 - `tests/fixtures/private/` &mdash; drop real PDFs here for local development. The directory is gitignored. End-to-end "does this real PDF parse correctly?" verification happens locally.
 
+### Integration tests
+
+`src/lib/parsers/integration.test.ts` runs the production pipeline (pdfjs &rarr; bucketRows &rarr; classify &rarr; extract) against every `.pdf` in `tests/fixtures/private/` and asserts:
+
+- the document parses without throwing,
+- every page produces at least one row from `bucketRows`,
+- at least one `FlightLeg` is extracted,
+- every leg's `totalTime` matches `HH:mm` and `date` matches `YYYY-MM-DD`.
+
+**With no fixtures, the suite skips cleanly.** CI is unaffected. Locally, drop redacted real PDFs in `tests/fixtures/private/` and `npm run test` exercises the full pipeline.
+
+The test imports `pdfjs-dist/legacy/build/pdf.mjs` (Worker-less Node entry point) rather than the production browser entry. Same parsing core, no Worker setup needed in Node.
+
 ## What we test
 
 - **Parsers (high-risk, fixture-required).** Detect score, header/footer skip, first-row exactness, format-specific quirks (next-day arrival, pilot-flying flag, simulator rows), malformed-row tolerance.
