@@ -22,9 +22,11 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const IOS_DEPLOYMENT_TARGET = '15.0';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const iosRoot = resolve(repo, 'ios');
@@ -54,6 +56,24 @@ if (!existsSync(iosRoot)) {
     ].join('\n'),
   );
   process.exit(1);
+}
+
+// --- 0: bump Podfile platform if Capacitor needs a higher floor ----------
+// `cap add ios` writes `platform :ios, '14.0'` into the Podfile, but
+// Capacitor 8.x requires iOS 15+. Without this bump, `pod install`
+// fails with "CocoaPods could not find compatible versions for
+// Capacitor". Idempotent — only rewrites when the version differs.
+const podfile = resolve(iosRoot, 'App/Podfile');
+if (existsSync(podfile)) {
+  const original = readFileSync(podfile, 'utf8');
+  const patched = original.replace(/platform :ios, '([^']+)'/, `platform :ios, '${IOS_DEPLOYMENT_TARGET}'`);
+  if (patched !== original) {
+    writeFileSync(podfile, patched);
+    console.log(`[ios-prepare] Podfile: platform :ios, '${IOS_DEPLOYMENT_TARGET}'`);
+    // Re-run pod install so the change takes effect before we copy the
+    // bundle. Cocoapods must already be installed on the Mac.
+    run('pod', ['install', '--project-directory=' + resolve(iosRoot, 'App')]);
+  }
 }
 
 // --- 1 + 2: build & copy ---------------------------------------------------
@@ -119,4 +139,3 @@ console.log('  1. open ios/App/App.xcworkspace');
 console.log('  2. set Team in Signing & Capabilities');
 console.log('  3. Product → Archive → Distribute App → App Store Connect');
 console.log('See docs/APP_STORE_SUBMISSION.md for the full runbook.');
-void mkdirSync;
