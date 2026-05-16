@@ -9,6 +9,7 @@ import {
   type ColumnMapping,
 } from '@/lib/export/custom-mapping';
 import { useModalA11y } from './useModalA11y';
+import ColumnMapperRow from './ColumnMapperRow';
 
 interface Props {
   adapter: OutputAdapter;
@@ -22,9 +23,15 @@ interface Props {
   onCancel: () => void;
 }
 
+/**
+ * Modal for tuning one export profile: column order, per-column show/hide,
+ * header rename, and shared options (date / time / delimiter / exclude-sim).
+ *
+ * The parent (ExportMenu) owns the persisted mapping. The modal edits a
+ * local draft and flushes through `onSave` on confirmation. Cancel
+ * discards the draft.
+ */
 export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToDefaults, onCancel }: Props) {
-  // Draft starts from the parent's saved mapping; user edits the draft.
-  // On Save, parent persists; on Cancel, draft is discarded.
   const [draft, setDraft] = useState<ColumnMapping>(mapping);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useModalA11y(onCancel);
@@ -177,26 +184,17 @@ export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToD
               {order.map((id, idx) => {
                 const base = baseById.get(id);
                 if (!base) return null;
-                const ov = draft.overrides[id];
-                const hidden = ov?.hidden ?? false;
                 return (
-                  <li key={id} className="flex items-center gap-2 p-2">
-                    <input
-                      type="checkbox"
-                      checked={!hidden}
-                      onChange={(e) => setHidden(id, !e.target.checked)}
-                      title="Show / hide column"
-                    />
-                    <input
-                      type="text"
-                      value={ov?.header ?? base.header}
-                      onChange={(e) => setHeader(id, e.target.value)}
-                      className="bg-slate-800 border border-slate-700 rounded px-2 py-1 flex-1 text-xs"
-                    />
-                    <span className="opacity-50 text-xs w-32 truncate" title={id}>{id}</span>
-                    <button onClick={() => move(idx, -1)} disabled={idx === 0} className="px-2 py-1 disabled:opacity-30">↑</button>
-                    <button onClick={() => move(idx, 1)} disabled={idx === order.length - 1} className="px-2 py-1 disabled:opacity-30">↓</button>
-                  </li>
+                  <ColumnMapperRow
+                    key={id}
+                    base={base}
+                    override={draft.overrides[id]}
+                    index={idx}
+                    total={order.length}
+                    onSetHidden={setHidden}
+                    onSetHeader={setHeader}
+                    onMove={move}
+                  />
                 );
               })}
             </ul>

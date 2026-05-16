@@ -12,8 +12,9 @@ import {
 import ColumnMapperModal from './ColumnMapperModal';
 
 interface Props {
+  /** Legs already filtered to the user's selection. */
   legs: FlightLeg[];
-  /** legs already filtered to user's selection. */
+  /** PDF filename, used as the stem for the downloaded CSV/JSON. */
   sourceFileName: string;
 }
 
@@ -28,6 +29,12 @@ function buildInitialMappings(): Record<string, ColumnMapping> {
   return out;
 }
 
+/**
+ * Bottom-of-page export controls: profile picker, "Customize columns…"
+ * button (opens the {@link ColumnMapperModal}), and the download button
+ * that materialises a Blob and triggers a save dialog. All work is
+ * client-side — no upload happens.
+ */
 export default function ExportMenu({ legs, sourceFileName }: Props) {
   const [adapterId, setAdapterId] = useState<string>(outputAdapters[0]!.id);
   // One source of truth for every profile's mapping. The modal calls
