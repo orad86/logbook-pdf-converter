@@ -4,12 +4,21 @@ import { useMemo } from 'react';
 import { arrivalDate, type FlightLeg } from '@/types/flight';
 
 interface Props {
+  /** All parsed legs, in source order. Sim rows are visually tinted. */
   legs: FlightLeg[];
+  /** Indices of legs the user wants to include in the export. */
   selected: Set<number>;
+  /** Flip one leg's selection. */
   onToggle: (idx: number) => void;
+  /** Select / deselect every leg. */
   onToggleAll: (checked: boolean) => void;
 }
 
+/**
+ * Read-only preview of every parsed leg with per-row include checkboxes.
+ * Sim rows are visually distinguished and start un-checked by default
+ * (see {@link useFileExtraction}); the user can still opt them in.
+ */
 export default function FlightPreviewTable({ legs, selected, onToggle, onToggleAll }: Props) {
   const allSelected = useMemo(() => legs.length > 0 && legs.every((_, i) => selected.has(i)), [legs, selected]);
   const noneSelected = selected.size === 0;

@@ -3,10 +3,17 @@
 import { useCallback, useRef, useState } from 'react';
 
 interface Props {
+  /** Called with PDFs found in the drop or file-picker (non-PDFs are filtered out). */
   onFiles: (files: File[]) => void;
+  /** Visually + functionally disables drop and click while a parse is in flight. */
   disabled?: boolean;
 }
 
+/**
+ * Drag-and-drop + tap-to-pick file input that only accepts PDFs.
+ * Non-PDF files are filtered silently (matches the App Store
+ * expectation of graceful handling rather than error dialogs).
+ */
 export default function PdfDropzone({ onFiles, disabled }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [hover, setHover] = useState(false);

@@ -47,12 +47,15 @@ src/
     page.tsx
     globals.css
   components/             # React components (all 'use client')
-    HomePage.tsx          # orchestrator: drop -> parse -> preview -> export
+    HomePage.tsx          # layout + composition; uses useFileExtraction
+    home/
+      useFileExtraction.ts # drop -> parse pipeline as a hook
     PdfDropzone.tsx
     ExtractionSummary.tsx
     FlightPreviewTable.tsx
     ExportMenu.tsx
     ColumnMapperModal.tsx
+    ColumnMapperRow.tsx
     DisclaimerModal.tsx
   lib/
     pdf/
