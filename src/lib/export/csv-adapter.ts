@@ -9,10 +9,15 @@ import type { ColumnSpec, ExportOptions, OutputAdapter } from './types';
 import { withDefaults } from './types';
 import { toCsv } from './format';
 
+const UTF8_BOM = '﻿';
+
 interface CsvAdapterSpec {
   id: string;
   label: string;
   columns: ColumnSpec[];
+  /** Prepend a UTF-8 BOM (U+FEFF) to the output. Some loaders require
+   *  it to interpret non-ASCII headers / data correctly. Default: false. */
+  bom?: boolean;
 }
 
 export function makeCsvAdapter(spec: CsvAdapterSpec): OutputAdapter {
@@ -29,7 +34,8 @@ export function makeCsvAdapter(spec: CsvAdapterSpec): OutputAdapter {
         spec.columns.map((c) => c.header),
         ...filtered.map((leg) => spec.columns.map((c) => c.project(leg, o))),
       ];
-      const csv = toCsv(rows, o.delimiter);
+      const body = toCsv(rows, o.delimiter);
+      const csv = spec.bom ? UTF8_BOM + body : body;
       return new Blob([csv], { type: 'text/csv;charset=utf-8' });
     },
   };

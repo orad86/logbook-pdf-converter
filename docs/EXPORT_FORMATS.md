@@ -4,7 +4,7 @@ Six profiles ship by default. Each is a thin column-schema declaration on top of
 
 | Adapter id | Label | Default delimiter | Use for |
 | --- | --- | --- | --- |
-| `csv-logten` | LogTen Pro (CSV) | `,` | LogTen Pro import. Most popular target. |
+| `csv-logten` | LogTen Pro (CSV) | `,` | LogTen Pro import (verified working). Role-split schema also accepted by the "טעינת שעות לוגבוק" loader. `DATE` is `DD-MM-YYYY`; every time column (`OUT`, `In`, `Total Time`, `SIC`, `PIC`) is `HH:mm`. Block time is repeated into `PIC` or `SIC` depending on `pilotFunction`. UTF-8 BOM. |
 | `csv-foreflight` | ForeFlight Logbook (CSV) | `,` | ForeFlight Logbook import. |
 | `csv-mccpilotlog` | MccPilotLog (CSV) | `,` | MccPilotLog import (uses `m*` column names). |
 | `csv-aafelog` | AAFelog (CSV, semicolon) | `;` | AAFelog import. PF/PM markers. |

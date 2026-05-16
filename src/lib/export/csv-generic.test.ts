@@ -26,14 +26,23 @@ describe('csv-generic', () => {
     const csv = await blobText(csvGeneric.format([flight]));
     const header = csv.split('\r\n')[0]!;
     expect(header).toBe(
-      'date,from,to,outUtc,inUtc,nextDayArrival,totalTime,night,ifr,aircraftType,aircraftReg,pic,pilotFunction,pilotFlying,dayLandings,nightLandings,flightNumber,distanceNm,isSimulator,remarks',
+      'date,from,to,outUtc,inUtc,nextDayArrival,totalTime,night,ifr,aircraftType,aircraftReg,pic,sic,pilotFunction,pilotFlying,dayLandings,nightLandings,flightNumber,distanceNm,isSimulator,remarks',
     );
   });
 
   it('emits every field even when undefined (as empty string)', async () => {
     const csv = await blobText(csvGeneric.format([flight]));
     const cols = csv.split('\r\n')[1]!.split(',');
-    expect(cols).toHaveLength(20);
+    expect(cols).toHaveLength(21);
+  });
+
+  it('round-trips leg.sic', async () => {
+    const withCrew: FlightLeg = { ...flight, pic: 'Koren', sic: 'Noami' };
+    const csv = await blobText(csvGeneric.format([withCrew]));
+    const cells = csv.split('\r\n')[1]!.split(',');
+    const header = csv.split('\r\n')[0]!.split(',');
+    expect(cells[header.indexOf('pic')]).toBe('Koren');
+    expect(cells[header.indexOf('sic')]).toBe('Noami');
   });
 });
 

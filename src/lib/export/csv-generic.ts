@@ -24,6 +24,7 @@ const columns: ColumnSpec[] = [
   { id: 'aircraftType', header: 'aircraftType', project: (l) => l.aircraftType },
   { id: 'aircraftReg', header: 'aircraftReg', project: (l) => l.aircraftReg },
   { id: 'pic', header: 'pic', project: (l) => l.pic ?? '' },
+  { id: 'sic', header: 'sic', project: (l) => l.sic ?? '' },
   { id: 'pilotFunction', header: 'pilotFunction', project: (l) => l.pilotFunction },
   { id: 'pilotFlying', header: 'pilotFlying', project: (l) => (l.pilotFlying ? '1' : '0') },
   { id: 'dayLandings', header: 'dayLandings', project: (l) => formatLandings(l.dayLandings) },
