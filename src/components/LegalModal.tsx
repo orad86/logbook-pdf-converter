@@ -39,7 +39,14 @@ export default function LegalModal({ title, body, onClose }: Props) {
             ×
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-3">{renderMarkdown(body)}</div>
+        <div
+          className="flex-1 overflow-y-auto px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          tabIndex={0}
+          role="region"
+          aria-label={title}
+        >
+          {renderMarkdown(body)}
+        </div>
       </div>
     </div>
   );
