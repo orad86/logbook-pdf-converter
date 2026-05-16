@@ -1,6 +1,6 @@
 {
   "name": "logbook-pdf-converter",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "author": "Orad Eldar",
@@ -21,7 +21,9 @@
     "prevalidate:manifest": "node scripts/generate-icons.mjs",
     "validate:manifest": "node scripts/validate-manifest.mjs",
     "ios:build": "node scripts/ios-build.mjs",
-    "ios:open": "cap open ios"
+    "ios:prepare": "node scripts/ios-prepare.mjs",
+    "ios:open": "cap open ios",
+    "check:submission": "node scripts/check-submission-readiness.mjs"
   },
   "engines": {
     "node": ">=20"
