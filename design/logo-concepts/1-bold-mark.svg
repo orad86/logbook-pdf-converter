@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Top-view jet silhouette on cyan square">
+  <!-- Concept 1: Bold Mark -->
+  <!-- Apple-native flat. A single clean top-view passenger-jet silhouette
+       centered on a cyan rounded square. The shape is the universal
+       airliner-from-above outline (same family as the ✈️ glyph). The
+       notebook reference comes from the subtle ruled-page lines along
+       the bottom edge. -->
+
+  <rect width="1024" height="1024" rx="180" fill="#0ea5e9"/>
+
+  <!-- Subtle ruled-page lines at the base (logbook reference) -->
+  <g fill="#ffffff" opacity="0.22">
+    <rect x="240" y="864" width="544" height="10" rx="5"/>
+    <rect x="320" y="900" width="384" height="10" rx="5"/>
+  </g>
+
+  <!-- Jet silhouette, centered, nose up -->
+  <g transform="translate(512 470)" fill="#ffffff">
+    <path d="M 0 -260
+             C 18 -260, 38 -232, 42 -160
+             L 42 -100
+             L 304 -28
+             C 312 -26, 312 -2, 304 0
+             L 42 -28
+             L 42 142
+             L 116 196
+             L 116 220
+             L 0 184
+             L -116 220
+             L -116 196
+             L -42 142
+             L -42 -28
+             L -304 0
+             C -312 -2, -312 -26, -304 -28
+             L -42 -100
+             L -42 -160
+             C -38 -232, -18 -260, 0 -260
+             Z"/>
+  </g>
+</svg>

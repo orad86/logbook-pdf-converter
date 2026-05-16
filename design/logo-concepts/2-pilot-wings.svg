@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Pilot wings badge with notebook shield">
+  <!-- Concept 2: Pilot Wings -->
+  <!-- Classic aviation pilot-wings badge. A pair of stylised wings
+       (spread horizontally) flank a central shield. The shield holds a
+       small notebook + pen — your app, framed as the pilot's
+       earned-uniform mark. Recognisable to every airline pilot. -->
+
+  <!-- Dark slate background -->
+  <rect width="1024" height="1024" rx="180" fill="#0f172a"/>
+
+  <!-- Left wing -->
+  <g fill="#0ea5e9">
+    <!-- Top wing surface (long, swept) -->
+    <path d="M 120 460 L 432 460 L 460 520 L 120 520 Z"/>
+    <!-- Feathers (3 inset rectangles for "feathered" wing detail) -->
+    <path d="M 152 472 L 220 472 L 220 508 L 152 508 Z" fill="#082f49"/>
+    <path d="M 232 472 L 300 472 L 300 508 L 232 508 Z" fill="#082f49"/>
+    <path d="M 312 472 L 380 472 L 380 508 L 312 508 Z" fill="#082f49"/>
+    <!-- Wing under-curve -->
+    <path d="M 120 520 L 460 520 L 432 560 L 200 560 Z"/>
+  </g>
+
+  <!-- Right wing (mirror) -->
+  <g fill="#0ea5e9">
+    <path d="M 904 460 L 592 460 L 564 520 L 904 520 Z"/>
+    <path d="M 872 472 L 804 472 L 804 508 L 872 508 Z" fill="#082f49"/>
+    <path d="M 792 472 L 724 472 L 724 508 L 792 508 Z" fill="#082f49"/>
+    <path d="M 712 472 L 644 472 L 644 508 L 712 508 Z" fill="#082f49"/>
+    <path d="M 904 520 L 564 520 L 592 560 L 824 560 Z"/>
+  </g>
+
+  <!-- Central shield -->
+  <path d="M 432 380
+           L 592 380
+           L 612 420
+           L 612 580
+           C 612 640, 560 680, 512 700
+           C 464 680, 412 640, 412 580
+           L 412 420 Z"
+        fill="#f8fafc"/>
+
+  <!-- Notebook inside the shield -->
+  <rect x="446" y="436" width="132" height="172" rx="6" fill="#0ea5e9"/>
+  <rect x="446" y="436" width="14" height="172" fill="#0284c7"/>
+  <!-- Ruled lines -->
+  <g fill="#f8fafc">
+    <rect x="476" y="472" width="80" height="6" rx="3"/>
+    <rect x="476" y="500" width="64" height="6" rx="3"/>
+    <rect x="476" y="528" width="72" height="6" rx="3"/>
+    <rect x="476" y="556" width="56" height="6" rx="3"/>
+  </g>
+
+  <!-- Pen across the lower half of the shield, slight diagonal -->
+  <g transform="rotate(-30 512 640)">
+    <rect x="432" y="630" width="160" height="14" rx="4" fill="#0f172a"/>
+    <polygon points="592,630 612,637 592,644" fill="#0ea5e9"/>
+  </g>
+</svg>

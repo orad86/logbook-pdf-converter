@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Boarding-pass card with jet silhouette and pen underline">
+  <!-- Concept 3: Boarding Pass -->
+  <!-- A stylised boarding-pass / ticket-stub. The notebook reference is
+       the ruled "passenger-info rows" on the card. The aviation context
+       comes from a jet silhouette in the right "stub" half. The pen
+       runs along the perforation as a horizon line. -->
+
+  <rect width="1024" height="1024" rx="180" fill="#082f49"/>
+
+  <!-- Boarding pass card (off-white) -->
+  <rect x="120" y="296" width="784" height="432" rx="36" fill="#f8fafc"/>
+
+  <!-- Perforation line down the stub edge (dashed) -->
+  <line x1="704" y1="320" x2="704" y2="704" stroke="#0f172a" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/>
+
+  <!-- Left side: ruled passenger-info lines (notebook reference) -->
+  <g fill="#94a3b8">
+    <rect x="172" y="356" width="92" height="10" rx="5"/>      <!-- label -->
+    <rect x="172" y="384" width="372" height="20" rx="6" fill="#0ea5e9"/> <!-- value -->
+    <rect x="172" y="436" width="120" height="10" rx="5"/>
+    <rect x="172" y="464" width="288" height="20" rx="6" fill="#0ea5e9"/>
+    <rect x="172" y="516" width="80" height="10" rx="5"/>
+    <rect x="172" y="544" width="232" height="20" rx="6" fill="#0ea5e9"/>
+    <rect x="172" y="596" width="100" height="10" rx="5"/>
+    <rect x="172" y="624" width="320" height="20" rx="6" fill="#0ea5e9"/>
+  </g>
+
+  <!-- Stub side: jet silhouette centered, nose up -->
+  <g transform="translate(816 480) scale(0.42)" fill="#0ea5e9">
+    <path d="M 0 -260
+             C 18 -260, 38 -232, 42 -160
+             L 42 -100
+             L 304 -28
+             C 312 -26, 312 -2, 304 0
+             L 42 -28
+             L 42 142
+             L 116 196
+             L 116 220
+             L 0 184
+             L -116 220
+             L -116 196
+             L -42 142
+             L -42 -28
+             L -304 0
+             C -312 -2, -312 -26, -304 -28
+             L -42 -100
+             L -42 -160
+             C -38 -232, -18 -260, 0 -260
+             Z"/>
+  </g>
+
+  <!-- Pen lying across the bottom of the card, slight tilt -->
+  <g transform="rotate(-4 512 760)">
+    <rect x="220" y="752" width="540" height="20" rx="6" fill="#0ea5e9"/>
+    <rect x="210" y="746" width="32" height="32" rx="6" fill="#0284c7"/>
+    <polygon points="760,752 808,762 760,772" fill="#0f172a"/>
+  </g>
+</svg>
