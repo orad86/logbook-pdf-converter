@@ -83,29 +83,46 @@ if (!existsSync(iosRoot)) {
   if (!existsSync(infoPlist)) {
     fail(`missing ${infoPlist.replace(repo + '/', '')}`);
   } else {
-    // Required keys + expected values.
+    // Required keys + expected values. `plutil -extract raw` returns
+    // `true`/`false` for booleans on modern macOS, hence the bool-aware
+    // comparison instead of literal "0"/"1".
     const plistKeys = {
-      ITSAppUsesNonExemptEncryption: '0',
-      CFBundleDisplayName: 'Logbook PDF',
-      UIFileSharingEnabled: '1',
+      ITSAppUsesNonExemptEncryption: { type: 'bool', want: false },
+      CFBundleDisplayName: { type: 'string', want: 'Logbook PDF' },
+      UIFileSharingEnabled: { type: 'bool', want: true },
     };
-    for (const [key, want] of Object.entries(plistKeys)) {
+    for (const [key, spec] of Object.entries(plistKeys)) {
       const r = spawnSync('plutil', ['-extract', key, 'raw', '-o', '-', infoPlist]);
       if (r.status !== 0) {
         fail(`Info.plist missing key: ${key}`);
         continue;
       }
-      const got = String(r.stdout).trim();
-      if (got !== want) fail(`Info.plist ${key} = "${got}" (want "${want}")`);
-      else ok(`Info.plist ${key} = ${got}`);
+      const raw = String(r.stdout).trim();
+      const got = spec.type === 'bool' ? raw === 'true' : raw;
+      if (got !== spec.want) fail(`Info.plist ${key} = ${raw} (want ${spec.want})`);
+      else ok(`Info.plist ${key} = ${raw}`);
     }
-    // appId vs CFBundleIdentifier parity
-    const bid = spawnSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', infoPlist]);
-    if (bid.status === 0 && expectedAppId) {
-      const got = String(bid.stdout).trim();
-      if (got !== expectedAppId)
-        fail(`bundle id mismatch: capacitor.config.ts="${expectedAppId}" vs Info.plist="${got}"`);
-      else ok(`CFBundleIdentifier = ${got}`);
+    // Bundle ID parity. Xcode stores the actual ID as a build-setting
+    // (`PRODUCT_BUNDLE_IDENTIFIER`) inside project.pbxproj; Info.plist
+    // just references `$(PRODUCT_BUNDLE_IDENTIFIER)`. Grep the project
+    // file directly.
+    const pbxproj = resolve(iosRoot, 'App/App.xcodeproj/project.pbxproj');
+    if (expectedAppId && existsSync(pbxproj)) {
+      const pbx = readFileSync(pbxproj, 'utf8');
+      const ids = new Set(
+        [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER\s*=\s*([^;]+);/g)].map((m) => m[1].trim()),
+      );
+      if (ids.size === 0) {
+        fail('PRODUCT_BUNDLE_IDENTIFIER not set in project.pbxproj');
+      } else if (!ids.has(expectedAppId)) {
+        fail(
+          `bundle id mismatch: capacitor.config.ts="${expectedAppId}" vs pbxproj=${[...ids]
+            .map((s) => `"${s}"`)
+            .join(', ')}`,
+        );
+      } else {
+        ok(`PRODUCT_BUNDLE_IDENTIFIER = ${expectedAppId}`);
+      }
     }
   }
 }
