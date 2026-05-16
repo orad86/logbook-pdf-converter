@@ -2,6 +2,28 @@
 
 The bundled parser is **source-agnostic**. It does not encode operator brand names, header strings, or column orders. **Update this file alongside any parser change.** A regression note here is the cheapest insurance against future drift.
 
+## Glossary (pilot abbreviations)
+
+If you don't fly for a living, the field and tag names look opaque. Here's what they mean:
+
+| Abbreviation | Stands for | Notes |
+| --- | --- | --- |
+| **PIC** | Pilot in Command | The captain on a given leg. Always one PIC per leg. |
+| **SIC** | Second in Command | The co-pilot when sharing controls equally; some authorities use this for the F/O. |
+| **CA** | Captain | Operator shorthand; mapped to `PIC`. |
+| **FO** | First Officer | Co-pilot. The default function if none is tagged. |
+| **FOT** | First Officer (Training) | F/O still on line training. |
+| **FOS** | First Officer (Senior) | Senior F/O grade; we record but don't treat specially. |
+| **CRUISE** | Cruise relief pilot | Rest-period replacement on long-haul; not at the controls during takeoff/landing. |
+| **PF** | Pilot Flying | Whoever is hands-on for this leg. Recorded as a boolean alongside the function. |
+| **OUT / IN** | Block out / block in time | Wheels-chock release and arrival, in UTC. |
+| **Block / Total time** | Block-to-block duration | Always at least equal to airborne time. |
+| **Sim** | Simulator / synthetic training | Logged separately from real legs; exporters exclude by default. |
+| **IFR / VFR** | Instrument / Visual flight rules | Recorded if the source PDF differentiates; otherwise inferred. |
+| **EASA / FAA** | European / US aviation authorities | Their licence formats inform some of our profile defaults. |
+| **ICAO** | 4-letter airport code | e.g. `EGLL`. The parser also accepts 3-letter IATA codes (`LHR`). |
+| **Reg** | Aircraft registration | Tail number, e.g. `G-ABCD`, `N12345`. |
+
 ## Strategy
 
 Operator PDFs disagree on column order, header text, date format, and how they mark pilot-flying or next-day arrivals. They agree on a structural fact: every flight leg row contains:
