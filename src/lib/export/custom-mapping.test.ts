@@ -10,6 +10,7 @@ import {
   type ColumnMapping,
 } from './custom-mapping';
 import { csvLogten } from './csv-logten';
+import { csvForeflight } from './csv-foreflight';
 import type { FlightLeg } from '@/types/flight';
 
 const flight: FlightLeg = {
@@ -101,8 +102,11 @@ describe('column mapping', () => {
 
   describe('applyMapping', () => {
     it('produces a CSV using the customised columns + options', async () => {
+      // Uses csvForeflight as the base adapter because it honours the
+      // caller's dateFormat / timeFormat options. (csvLogten intentionally
+      // ignores them &mdash; LogTen Pro's importer requires fixed formats.)
       const mapping: ColumnMapping = {
-        adapterId: csvLogten.id,
+        adapterId: csvForeflight.id,
         order: ['date', 'from', 'to', 'totalTime'],
         overrides: {
           date: { id: 'date', header: 'FlightDate' },
@@ -110,7 +114,7 @@ describe('column mapping', () => {
         },
         options: { dateFormat: 'eu', timeFormat: 'decimal', delimiter: ';' },
       };
-      const csv = await blobText(applyMapping(csvLogten, mapping).format([flight]));
+      const csv = await blobText(applyMapping(csvForeflight, mapping).format([flight]));
       const lines = csv.split('\r\n');
       // Header reflects renames + delimiter + only the 4 ordered ids
       // (the rest fall in after, but headers we asserted are the renamed ones)

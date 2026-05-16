@@ -1,29 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useModalA11y } from './useModalA11y';
 
 const KEY = 'logbook-disclaimer-acknowledged';
 
+// `useSyncExternalStore` is React's API for client-only external state
+// that needs to stay hydration-safe. The server snapshot says "acked"
+// so SSR / `output: 'export'` render an empty DOM; the client snapshot
+// reads localStorage. React handles the mismatch transition without a
+// console error, unlike a lazy `useState` initializer.
+//
+// The native `storage` event only fires for OTHER tabs, so we keep a
+// module-level Set of subscribers and notify them from `dismiss()` to
+// trigger a same-tab re-read.
+const listeners = new Set<() => void>();
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  const onStorage = () => listeners.forEach((l) => l());
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(cb);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+function notifyLocalChange() {
+  listeners.forEach((l) => l());
+}
+function getClientAcked() {
+  return window.localStorage.getItem(KEY) === '1';
+}
+function getServerAcked() {
+  // SSR pretends the user has already acknowledged so the modal
+  // doesn't render. The client snapshot may flip it post-mount.
+  return true;
+}
+
 export default function DisclaimerModal() {
-  // Lazy initial state runs once on first render (client-only since this
-  // component is 'use client'). React 19's react-hooks/set-state-in-effect
-  // rule disallows the legacy useEffect-then-setState pattern.
-  const [open, setOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(KEY) !== '1';
-  });
+  const acked = useSyncExternalStore(subscribe, getClientAcked, getServerAcked);
 
   function dismiss() {
     window.localStorage.setItem(KEY, '1');
-    setOpen(false);
+    notifyLocalChange();
   }
 
-  // Hooks must run unconditionally; useModalA11y is a no-op if the
-  // dialog isn't mounted because we early-return below.
+  // Hooks must run unconditionally; useModalA11y is a no-op when the
+  // dialog isn't mounted because of the early return below.
   const dialogRef = useModalA11y(dismiss);
 
-  if (!open) return null;
+  if (acked) return null;
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" role="presentation">
       <div

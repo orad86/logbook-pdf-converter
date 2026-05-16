@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Model (MODEL_VERSION 0.1.0 &rarr; 0.2.0)
+
+- **New optional field**: `FlightLeg.sic?: string` &mdash; second-pilot name as printed. Parsers may leave it unset.
+
+### Export
+
+- **LogTen Pro (CSV)** &mdash; profile now produces the role-split schema verified to import into LogTen Pro (and the "טעינת שעות לוגבוק" loader): `DATE, Airfraft Type, Aircraft Id, #Flight, OUT, FROM, TO, In, Total Time, Day Ldg, PIC/P1 Crew, SIC/P2 Crew, SIC, PIC`. Date is `DD-MM-YYYY`, all times are `HH:mm`, UTF-8 BOM. `SIC/P2 Crew` is populated from `leg.sic`.
+- **Generic CSV** &mdash; gains a `sic` column so round-trips preserve the second-pilot name.
+- Standalone "Pilot logbook hours (CSV)" profile removed (its schema replaced LogTen's).
+
 ## [0.2.0] - 2026-05-03
 
 Production-hardening release driven by a senior code review (3 critical, 5 major, 7 medium findings). Every finding addressed.
