@@ -18,6 +18,7 @@
 | `aircraftType` | `string` | yes | Type code as printed (`74F`, `C650`, `B744`). |
 | `aircraftReg` | `string` | yes | Registration (`4X-ICA`). |
 | `pic` | `string?` | no | PIC name as printed. |
+| `sic` | `string?` | no | SIC / second-pilot name as printed. Parsers may leave this unset even when the source records a second crew member. |
 | `pilotFunction` | `PilotFunction` | yes | Enum: `'PIC' \| 'SIC' \| 'FO' \| 'FOT' \| 'FOS' \| 'CRUISE' \| 'OTHER'`. |
 | `pilotFlying` | `boolean?` | no | Pilot flying for this leg. |
 | `dayLandings` | `number?` | no | Day landings count. |

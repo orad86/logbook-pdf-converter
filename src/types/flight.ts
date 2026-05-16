@@ -73,6 +73,11 @@ export interface FlightLeg {
   aircraftReg: string;
   /** PIC name, exactly as printed. */
   pic?: string;
+  /** SIC / second-pilot name, exactly as printed. Optional &mdash; not
+   *  every source records the second crew member, and parsers may not
+   *  fill this even when the source does. Exporters that have a column
+   *  for the second pilot should populate it from here. */
+  sic?: string;
   /** Pilot function for the entry. */
   pilotFunction: PilotFunction;
   /** True if this pilot was the pilot flying for the leg. */
