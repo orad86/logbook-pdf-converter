@@ -10,10 +10,9 @@
 // Static import of pdfjs's legacy build. Static so Turbopack resolves
 // it at compile time (avoids the runtime async-loader/'module factory
 // not available' reconciliation issue that surfaces with dynamic
-// imports during HMR). The legacy build uses a lower ES target with
-// no async-iterator-on-ReadableStream dependency, which fixes the
-// 'undefined is not a function (near ...value of readableStream...)'
-// error on older Safari and embedded WebViews.
+// imports during HMR). The legacy build still calls
+// `for await (const v of readableStream)` inside getTextContent, so we
+// avoid that helper and drive streamTextContent() with a reader below.
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export interface PdfTextItem {
@@ -57,9 +56,21 @@ interface PdfjsViewport {
   height: number;
 }
 
+interface PdfjsTextContentChunk {
+  items: PdfjsTextItem[];
+}
+
+interface PdfjsReadableStreamReader {
+  read(): Promise<{ value: PdfjsTextContentChunk | undefined; done: boolean }>;
+}
+
+interface PdfjsReadableStream {
+  getReader(): PdfjsReadableStreamReader;
+}
+
 interface PdfjsPage {
   getViewport(opts: { scale: number }): PdfjsViewport;
-  getTextContent(): Promise<{ items: PdfjsTextItem[] }>;
+  streamTextContent(): PdfjsReadableStream;
 }
 
 interface PdfjsDocument {
@@ -130,9 +141,20 @@ export async function extractText(
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const viewport = page.getViewport({ scale: 1 });
-    const content = await page.getTextContent();
+    // Drive streamTextContent() manually instead of calling getTextContent(),
+    // which internally uses `for await (const value of readableStream)`. That
+    // relies on Symbol.asyncIterator on ReadableStream, which is missing in
+    // older iOS WKWebViews and surfaces as
+    // "undefined is not a function (near '...value of readableStream...')".
+    const reader = page.streamTextContent().getReader();
+    const rawItems: PdfjsTextItem[] = [];
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value?.items) rawItems.push(...value.items);
+    }
 
-    const items: PdfTextItem[] = content.items.map((it) => {
+    const items: PdfTextItem[] = rawItems.map((it) => {
       const [a, , , d, e, f] = it.transform;
       const fontSize = Math.hypot(a, d) || d;
       return {
