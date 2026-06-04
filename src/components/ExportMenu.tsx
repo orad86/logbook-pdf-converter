@@ -18,6 +18,16 @@ interface Props {
   sourceFileName: string;
 }
 
+/** True when the page is running inside a Capacitor native shell
+ *  (iOS/Android WKWebView). Detected via the global Capacitor injects;
+ *  no `@capacitor/core` import — the global is enough and keeps this a
+ *  zero-dependency check on the web build. */
+function isCapacitorNative(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return cap?.isNativePlatform?.() === true;
+}
+
 /** Initial state: every adapter's persisted mapping (or its default).
  *  Reading once at first render avoids the React-19 forbidden pattern
  *  of synchronising prop-derived state via useEffect. */
@@ -50,11 +60,28 @@ export default function ExportMenu({ legs, sourceFileName }: Props) {
   function download() {
     const final = applyMapping(adapter, mapping);
     const blob = final.format(legs);
+    const stem = sourceFileName.replace(/\.pdf$/i, '');
+    const filename = `${stem}.${adapter.fileExtension}`;
+
+    // iOS WKWebView (the Capacitor runtime) ignores anchor[download] and
+    // refuses to navigate to programmatic blob: URLs, so the browser flow
+    // below is a silent no-op there. The native share sheet — reached via
+    // navigator.share({ files }) since iOS 15.4 — is the only reliable way
+    // to hand the file off (Save to Files, Mail, AirDrop, …). Closes #87.
+    if (isCapacitorNative()) {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare?.({ files: [file] })) {
+        void navigator.share({ files: [file], title: filename }).catch(() => {
+          // User cancelled the share sheet — nothing to do.
+        });
+        return;
+      }
+    }
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const stem = sourceFileName.replace(/\.pdf$/i, '');
     a.href = url;
-    a.download = `${stem}.${adapter.fileExtension}`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
