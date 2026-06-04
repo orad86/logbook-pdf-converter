@@ -4,6 +4,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- **iOS Capacitor: Download CSV/JSON button was unresponsive.** WKWebView ignores `anchor[download]` and silently drops navigations to `blob:` URLs, so the export flow was a no-op in the native shell. `ExportMenu` now detects the Capacitor runtime and hands the file to the iOS share sheet via `navigator.share({ files })`, which exposes *Save to Files*, AirDrop, Mail, etc. Mobile-browser and desktop paths are unchanged. Closes #87.
+
 ### Model (MODEL_VERSION 0.1.0 &rarr; 0.2.0)
 
 - **New optional field**: `FlightLeg.sic?: string` &mdash; second-pilot name as printed. Parsers may leave it unset.
