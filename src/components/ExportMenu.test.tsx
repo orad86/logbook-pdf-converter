@@ -74,4 +74,32 @@ describe('ExportMenu', () => {
     createSpy.mockRestore();
     revokeSpy.mockRestore();
   });
+
+  it('uses navigator.share on iOS Capacitor instead of the broken anchor flow', async () => {
+    // iOS WKWebView ignores anchor[download]; the Capacitor build must hand
+    // the blob to the native share sheet via navigator.share({ files }).
+    const capacitorStub = { isNativePlatform: () => true };
+    (window as unknown as { Capacitor: typeof capacitorStub }).Capacitor = capacitorStub;
+    const canShare = vi.fn().mockReturnValue(true);
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { canShare, share });
+    const createSpy = vi.spyOn(URL, 'createObjectURL');
+
+    try {
+      render(<ExportMenu legs={[flight]} sourceFileName="test.pdf" />);
+      await userEvent.click(screen.getByRole('button', { name: /Download/i }));
+      expect(share).toHaveBeenCalledOnce();
+      const [arg] = share.mock.calls[0]!;
+      expect(arg.title).toBe('test.csv');
+      expect(arg.files[0]).toBeInstanceOf(File);
+      expect(arg.files[0].name).toBe('test.csv');
+      // The browser fallback must NOT run when the share sheet handled it.
+      expect(createSpy).not.toHaveBeenCalled();
+    } finally {
+      delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+      delete (navigator as unknown as { canShare?: unknown }).canShare;
+      delete (navigator as unknown as { share?: unknown }).share;
+      createSpy.mockRestore();
+    }
+  });
 });
