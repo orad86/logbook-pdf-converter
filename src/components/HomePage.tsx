@@ -11,7 +11,8 @@ import DebugPane from './DebugPane';
 import Footer from './Footer';
 import LegalModal from './LegalModal';
 import ErrorBoundary from './ErrorBoundary';
-import Image from 'next/image';
+import { Wordmark } from './brand/Logo';
+import { Button, Spinner, IconAlert } from './ui';
 import { inputAdapters } from '@/lib/parsers/registry';
 import { useFileExtraction } from './home/useFileExtraction';
 
@@ -42,56 +43,69 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
   const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
 
   return (
-    <main className="min-h-screen p-6 max-w-6xl mx-auto space-y-6">
+    // viewport-fit=cover (see layout.tsx) lets the layout extend into the
+    // notch and home-indicator zones, so the vertical padding has to claw
+    // itself back out. The insets resolve to 0 in a browser tab, so the
+    // `max()` floor is what applies everywhere except an installed PWA and
+    // the Capacitor shell. Horizontal insets are only non-zero in landscape
+    // on a notched iPhone, which Info.plist does not permit, so px stays plain.
+    <main className="mx-auto min-h-dvh max-w-6xl space-y-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
       <DisclaimerModal />
       <UpdateToast />
       <ErrorBoundary>
-        <header className="flex items-start gap-3">
-          <Image src="/icon.svg" alt="" width={48} height={48} className="rounded-lg" />
-          <div className="space-y-1">
-            <h1 className="text-xl font-semibold leading-tight">Logbook PDF Converter</h1>
-            <p className="text-sm opacity-70">
-              Drop your operator&rsquo;s flight-hours PDF to convert it into a logbook-ready CSV. Your file never leaves
-              this browser.
-            </p>
-          </div>
+        <header className="space-y-3 pt-2">
+          <Wordmark titleAs="h1" />
+          <p className="max-w-prose text-sm text-ink-2">
+            Drop your operator&rsquo;s flight-hours PDF to convert it into a logbook-ready CSV. Your
+            file never leaves this browser.
+          </p>
         </header>
 
         {state || manualPick ? (
-          <div className="flex items-center justify-between">
-            <p className="text-sm opacity-70">
-              Showing results for <span className="font-medium">{state?.fileName ?? manualPick?.fileName}</span>.
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+            <p className="font-mono text-xs text-ink-2">
+              {state?.fileName ?? manualPick?.fileName}
             </p>
-            <button
-              type="button"
-              onClick={reset}
-              className="text-sm rounded border border-slate-600 hover:bg-slate-800 px-3 py-1"
-            >
+            <Button size="sm" onClick={reset}>
               Convert another PDF
-            </button>
+            </Button>
           </div>
         ) : (
           <PdfDropzone onFiles={handleFiles} disabled={busy} />
         )}
 
-        {busy ? <p className="text-sm opacity-70">Parsing PDF…</p> : null}
-        {error ? <p className="text-sm text-rose-300">Error: {error}</p> : null}
+        {busy ? (
+          <p className="flex items-center gap-2.5 text-sm text-ink-2">
+            <Spinner label="Parsing PDF" />
+            Parsing PDF&hellip;
+          </p>
+        ) : null}
+
+        {error ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2.5 rounded-md border border-danger/30 bg-danger-wash px-4 py-3 text-sm text-danger"
+          >
+            <IconAlert className="mt-0.5 size-4 shrink-0" />
+            <span>Error: {error}</span>
+          </p>
+        ) : null}
 
         {manualPick ? (
-          <section className="rounded-lg border border-amber-700 bg-amber-900/10 p-4 text-sm space-y-3">
-            <p>
-              Couldn&rsquo;t auto-detect the format of <span className="font-medium">{manualPick.fileName}</span>. Pick
-              a parser to try, or open a parser-request issue with a redacted sample.
+          <section className="space-y-3 rounded-md border border-warn/30 bg-warn-wash p-4 text-sm">
+            <p className="flex items-start gap-2.5 text-ink">
+              <IconAlert className="mt-0.5 size-4 shrink-0 text-warn" />
+              <span>
+                Couldn&rsquo;t auto-detect the format of{' '}
+                <span className="font-medium">{manualPick.fileName}</span>. Pick a parser to try, or
+                open a parser-request issue with a redacted sample.
+              </span>
             </p>
             <div className="flex flex-wrap gap-2">
               {inputAdapters.map((a) => (
-                <button
-                  key={a.id}
-                  onClick={() => onPickAdapter(a)}
-                  className="rounded border border-slate-600 hover:bg-slate-800 px-3 py-1"
-                >
+                <Button key={a.id} size="sm" onClick={() => onPickAdapter(a)}>
                   {a.label}
-                </button>
+                </Button>
               ))}
             </div>
           </section>
@@ -100,7 +114,6 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
         {state ? (
           <>
             <ExtractionSummary
-              fileName={state.fileName}
               formatLabel={state.adapter.label}
               confidence={state.confidence}
               legs={state.legs}

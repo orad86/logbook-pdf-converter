@@ -68,10 +68,10 @@ export default function DebugPane({ doc, legs, warnings }: Props) {
   }
 
   return (
-    <details className="rounded-lg border border-slate-700 p-3 text-xs">
-      <summary className="cursor-pointer font-medium">
+    <details className="rounded-md border border-rule bg-paper-raised p-3 text-xs shadow-sm">
+      <summary className="cursor-pointer font-medium text-ink">
         Debug pane &nbsp;
-        <span className="opacity-60">
+        <span className="text-ink-2">
           ({lines.length} rows, {legs.length} legs, {warnings.length} warnings, {logEntries.length} log entries)
         </span>
       </summary>
@@ -82,7 +82,7 @@ export default function DebugPane({ doc, legs, warnings }: Props) {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-2 py-1 rounded border ${tab === t ? 'border-sky-500 bg-sky-900/30' : 'border-slate-700 hover:border-slate-500'}`}
+              className={`rounded-sm border px-2 py-1 font-mono text-2xs uppercase tracking-caps ${tab === t ? 'border-accent/30 bg-accent-wash text-accent-text' : 'border-rule text-ink-2 hover:border-rule-strong'}`}
             >
               {t}
             </button>
@@ -90,19 +90,19 @@ export default function DebugPane({ doc, legs, warnings }: Props) {
           <button
             type="button"
             onClick={copyDiagnostics}
-            className="ml-auto px-2 py-1 rounded border border-slate-700 hover:border-slate-500"
+            className="ml-auto rounded-sm border border-rule px-2 py-1 text-ink-2 hover:border-rule-strong"
             title="Copy a markdown blob with the log + warnings to your clipboard"
           >
             {copied ? 'Copied' : 'Copy diagnostics'}
           </button>
         </nav>
         {tab === 'rows' ? (
-          <pre className="bg-slate-950 border border-slate-800 rounded p-2 overflow-auto max-h-96 whitespace-pre-wrap font-mono">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper-sunk p-2 font-mono text-ink-2">
             {lines.map((line, idx) => `${String(idx).padStart(3, ' ')}  ${line}`).join('\n')}
           </pre>
         ) : null}
         {tab === 'classify' ? (
-          <pre className="bg-slate-950 border border-slate-800 rounded p-2 overflow-auto max-h-96 whitespace-pre-wrap font-mono">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper-sunk p-2 font-mono text-ink-2">
             {classifications
               .map(({ idx, line, classify }) => {
                 const summary = `dateIdx=${classify.dateIdx} airports=[${classify.airportIdx.join(',')}] times=[${classify.timeIdx.join(',')}] reg=${classify.regIdx} pf=${classify.pfIdx} plain=${classify.plainFuncIdx}`;
@@ -112,19 +112,19 @@ export default function DebugPane({ doc, legs, warnings }: Props) {
           </pre>
         ) : null}
         {tab === 'warnings' ? (
-          <pre className="bg-slate-950 border border-slate-800 rounded p-2 overflow-auto max-h-96 whitespace-pre-wrap font-mono">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper-sunk p-2 font-mono text-ink-2">
             {warnings.length === 0
               ? '(no warnings)'
               : warnings.map((w) => `${w.location}: ${w.message}`).join('\n')}
           </pre>
         ) : null}
         {tab === 'legs' ? (
-          <pre className="bg-slate-950 border border-slate-800 rounded p-2 overflow-auto max-h-96 whitespace-pre-wrap font-mono">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper-sunk p-2 font-mono text-ink-2">
             {JSON.stringify(legs, null, 2)}
           </pre>
         ) : null}
         {tab === 'log' ? (
-          <pre className="bg-slate-950 border border-slate-800 rounded p-2 overflow-auto max-h-96 whitespace-pre-wrap font-mono">
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-sm border border-rule bg-paper-sunk p-2 font-mono text-ink-2">
             {logEntries.length === 0
               ? '(no log entries)'
               : logEntries

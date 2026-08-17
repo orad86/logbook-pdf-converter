@@ -6,12 +6,15 @@ const config: CapacitorConfig = {
   webDir: 'out',
   ios: {
     contentInset: 'always',
-    backgroundColor: '#0f172a',
+    // Matches --paper in src/app/theme/tokens.css. This is what shows
+    // during rotation and rubber-band scroll, so a mismatch here reads as
+    // a flash of the wrong app.
+    backgroundColor: '#f5f1e7',
   },
   plugins: {
     SplashScreen: {
       launchShowDuration: 800,
-      backgroundColor: '#0f172a',
+      backgroundColor: '#f5f1e7',
       showSpinner: false,
     },
   },

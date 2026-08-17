@@ -10,6 +10,7 @@ import {
   type ColumnMapping,
 } from '@/lib/export/custom-mapping';
 import ColumnMapperModal from './ColumnMapperModal';
+import { Button, Select, IconDownload } from './ui';
 
 interface Props {
   /** Legs already filtered to the user's selection. */
@@ -89,36 +90,31 @@ export default function ExportMenu({ legs, sourceFileName }: Props) {
   }
 
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-700 p-3">
+    <section className="flex flex-wrap items-end gap-3 rounded-md border border-rule bg-paper-raised p-4 shadow-sm">
       <label className="text-sm">
-        <span className="opacity-60 mr-2">Export as</span>
-        <select
+        <span className="plate-label mb-1.5 block">Export as</span>
+        <Select
           value={adapterId}
           onChange={(e) => setAdapterId(e.target.value)}
-          className="bg-slate-800 border border-slate-600 rounded px-2 py-1"
+          className="w-auto min-w-52"
         >
           {outputAdapters.map((a) => (
             <option key={a.id} value={a.id}>
               {a.label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
-      <button
-        type="button"
-        onClick={() => setShowModal(true)}
-        className="text-sm rounded border border-slate-600 hover:bg-slate-800 px-3 py-1"
-      >
-        Customize columns…
-      </button>
-      <button
-        type="button"
+      <Button onClick={() => setShowModal(true)}>Customize columns&hellip;</Button>
+      <Button
+        variant="primary"
         onClick={download}
         disabled={legs.length === 0}
-        className="text-sm rounded bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:cursor-not-allowed px-3 py-1 ml-auto"
+        iconStart={<IconDownload className="size-4" />}
+        className="ml-auto"
       >
         Download {adapter.fileExtension.toUpperCase()} ({legs.length} rows)
-      </button>
+      </Button>
       {showModal ? (
         <ColumnMapperModal
           adapter={adapter}
