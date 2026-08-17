@@ -22,8 +22,10 @@
 <key>LSSupportsOpeningDocumentsInPlace</key>
 <true/>
 
+<!-- Dark status-bar content: the UI is a light paper theme, so the
+     previous UIStatusBarStyleLightContent rendered white-on-cream. -->
 <key>UIStatusBarStyle</key>
-<string>UIStatusBarStyleLightContent</string>
+<string>UIStatusBarStyleDarkContent</string>
 <key>UIViewControllerBasedStatusBarAppearance</key>
 <false/>
 

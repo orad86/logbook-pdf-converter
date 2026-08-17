@@ -49,4 +49,9 @@ The other three concepts stay in this folder as **design history** so the ration
 | Slate grid | `#cbd5e1` | `slate-300` | Ruled lines |
 | Margin red | `#fecaca` | `red-200` | Notebook binding margin (concept 4 only) |
 
-Matches the live app palette ([`src/app/globals.css`](../../src/app/globals.css), Tailwind v4), so the brand stays in sync.
+This is the **icon palette**, and it is deliberately independent of the UI theme. It was never the app palette in practice &mdash; `globals.css` never defined `#0ea5e9` &mdash; and since the UI moved to the shared house design system (warm paper, navy ink, aviation orange &mdash; see [`docs/DESIGN.md`](../../docs/DESIGN.md)) the two are separate on purpose:
+
+- **`public/icon.svg`** keeps these values. It is the App Store and home-screen asset, it has to read against arbitrary wallpaper rather than against the app's own background, and it is already submitted. Changing it churns store assets for no user benefit.
+- **The in-app mark** is [`src/components/brand/Logo.tsx`](../../src/components/brand/Logo.tsx), drawn from theme tokens so it re-colours with the theme.
+
+Change one without assuming the other follows.

@@ -98,7 +98,7 @@ const plistKeys = [
   ['UIRequiresFullScreen', 'bool', 'YES'],
   ['UIFileSharingEnabled', 'bool', 'YES'],
   ['LSSupportsOpeningDocumentsInPlace', 'bool', 'YES'],
-  ['UIStatusBarStyle', 'string', 'UIStatusBarStyleLightContent'],
+  ['UIStatusBarStyle', 'string', 'UIStatusBarStyleDarkContent'],
   ['UIViewControllerBasedStatusBarAppearance', 'bool', 'NO'],
 ];
 

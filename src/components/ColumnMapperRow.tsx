@@ -2,6 +2,7 @@
 
 import type { ColumnSpec } from '@/lib/export/types';
 import type { ColumnOverride } from '@/lib/export/custom-mapping';
+import { IconButton, IconChevronDown, IconChevronUp, Input } from './ui';
 
 interface Props {
   /** The adapter's default column spec for this column id. */
@@ -33,38 +34,38 @@ export default function ColumnMapperRow({
   const hidden = override?.hidden ?? false;
   const header = override?.header ?? base.header;
   return (
-    <li className="flex items-center gap-2 p-2">
+    <li className="flex items-center gap-2 bg-paper-raised p-2">
       <input
         type="checkbox"
         checked={!hidden}
         onChange={(e) => onSetHidden(base.id, !e.target.checked)}
-        title="Show / hide column"
+        aria-label={`Include the ${base.header} column`}
+        className="size-4 shrink-0 accent-[--accent-strong]"
       />
-      <input
+      <Input
         type="text"
         value={header}
         onChange={(e) => onSetHeader(base.id, e.target.value)}
-        className="bg-slate-800 border border-slate-700 rounded px-2 py-1 flex-1 text-xs"
+        aria-label={`Header text for the ${base.header} column`}
+        className="flex-1 py-1 text-xs"
       />
-      <span className="opacity-50 text-xs w-32 truncate" title={base.id}>
+      <span className="hidden w-32 truncate font-mono text-2xs text-ink-3 sm:block" title={base.id}>
         {base.id}
       </span>
-      <button
+      {/* 44px targets, not the bare glyphs these used to be — the reorder
+          arrows are the densest touch controls in the app. */}
+      <IconButton
+        label={`Move ${base.header} up`}
+        icon={<IconChevronUp className="size-4" />}
         onClick={() => onMove(index, -1)}
         disabled={index === 0}
-        className="px-2 py-1 disabled:opacity-30"
-        aria-label={`Move ${base.header} up`}
-      >
-        ↑
-      </button>
-      <button
+      />
+      <IconButton
+        label={`Move ${base.header} down`}
+        icon={<IconChevronDown className="size-4" />}
         onClick={() => onMove(index, 1)}
         disabled={index === total - 1}
-        className="px-2 py-1 disabled:opacity-30"
-        aria-label={`Move ${base.header} down`}
-      >
-        ↓
-      </button>
+      />
     </li>
   );
 }

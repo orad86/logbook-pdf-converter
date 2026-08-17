@@ -54,7 +54,7 @@ const faqs: Faq[] = [
         Open an issue on GitHub with a description of the source PDF (operator, period covered,
         any unusual layout). If you can share a redacted sample (pilot / crew names removed, real
         registrations replaced with placeholders), attach it. The debug pane (&middot;
-        <code className="px-1 py-0.5 rounded bg-slate-800 text-xs">?debug=1</code> on the URL) has
+        <code className="rounded-xs bg-paper-sunk px-1 py-0.5 font-mono text-xs">?debug=1</code> on the URL) has
         a &ldquo;Copy diagnostics&rdquo; button — paste its output into the issue, that&rsquo;s the
         easiest way to help the maintainer reproduce.
       </>
@@ -75,7 +75,7 @@ const faqs: Faq[] = [
     answer: (
       <>
         Please email{' '}
-        <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>
+        <a className="text-nav underline underline-offset-2 hover:text-accent-text" href={`mailto:${SUPPORT_EMAIL}`}>
           {SUPPORT_EMAIL}
         </a>{' '}
         directly rather than opening a public issue. The app is fully client-side so the attack
@@ -92,51 +92,51 @@ const faqs: Faq[] = [
  */
 export default function SupportPage() {
   return (
-    <main className="min-h-screen p-6 max-w-3xl mx-auto space-y-8">
+    <main className="mx-auto min-h-dvh max-w-3xl space-y-10 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
       <header className="space-y-2">
-        <p className="text-xs uppercase tracking-wider opacity-60">Support</p>
-        <h1 className="text-2xl font-semibold leading-tight">Logbook PDF Converter</h1>
-        <p className="text-sm opacity-70">
+        <p className="plate-label">Support</p>
+        <h1 className="font-display text-2xl font-semibold leading-tight text-ink">Logbook PDF Converter</h1>
+        <p className="text-sm text-ink-2">
           Need help converting a PDF, or running into a parser miss? You&rsquo;re in the right place.
         </p>
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Get in touch</h2>
-        <ul className="text-sm space-y-2">
+        <h2 className="font-display text-lg font-semibold text-ink">Get in touch</h2>
+        <ul className="space-y-2 text-sm text-ink-2">
           <li>
-            <span className="opacity-60">Email&nbsp;</span>
-            <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            <span className="text-ink-3">Email&nbsp;</span>
+            <a className="text-nav underline underline-offset-2 hover:text-accent-text" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}
             </a>
           </li>
           <li>
-            <span className="opacity-60">GitHub Issues&nbsp;</span>
-            <a className="underline" href={ISSUES_URL} target="_blank" rel="noreferrer">
+            <span className="text-ink-3">GitHub Issues&nbsp;</span>
+            <a className="text-nav underline underline-offset-2 hover:text-accent-text" href={ISSUES_URL} target="_blank" rel="noreferrer">
               {ISSUES_URL}
             </a>
           </li>
         </ul>
-        <p className="text-xs opacity-60">
+        <p className="text-xs text-ink-2">
           When reporting a parser miss, please redact pilot / crew names and replace real
           aircraft registrations with placeholders before sharing a PDF.
         </p>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-medium">Frequently asked questions</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">Frequently asked questions</h2>
         <ul className="space-y-4">
           {faqs.map((faq) => (
             <li key={faq.question} className="space-y-1">
-              <h3 className="text-sm font-medium">{faq.question}</h3>
-              <p className="text-sm opacity-80">{faq.answer}</p>
+              <h3 className="font-display text-sm font-semibold text-ink">{faq.question}</h3>
+              <p className="text-sm text-ink-2">{faq.answer}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="pt-4 border-t border-slate-800 text-xs opacity-60 flex justify-between">
-        <Link className="underline hover:no-underline" href="/">
+      <footer className="flex justify-between border-t border-rule pt-4 text-xs text-ink-2">
+        <Link className="text-nav underline underline-offset-2 hover:text-accent-text" href="/">
           Return to the converter
         </Link>
         <span>© 2026 Aero Logic</span>

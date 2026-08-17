@@ -27,6 +27,25 @@ The parser is **source-agnostic**: token-shape recognisers + position-based fiel
 - **CI required:** typecheck + lint + test on every PR.
 - **No deps without a specific reason.** This app is deliberately small: `next`, `react`, `pdfjs-dist`, dev toolchain only.
 
+## Design system
+
+The UI runs on the shared house design system ported from `skytutor-agent`. Three layers, load order is load-bearing:
+
+```
+src/app/theme/tokens.css          house tokens      DO NOT EDIT (port)
+src/app/theme/tailwind-bridge.css @theme inline     DO NOT EDIT (port)
+src/app/theme/logbook.css         app identity      the only file that may diverge
+```
+
+The first two are copies of the upstream house layer &mdash; keep them copies, or re-syncing becomes a merge. `logbook.css` may override `--accent*` and `--type-*` and nothing else.
+
+- Reach for a token, never a hex value or a `slate-*` / `sky-*` class.
+- Reach for a primitive in `src/components/ui/` before hand-rolling a control. That directory may not import application code, `next/*`, or literal hex &mdash; `boundary.test.ts` enforces it.
+- `--ink-3` clears AA on `--paper` but **not** on `--paper-sunk`; use `--ink-2` there.
+- Never animate opacity on a surface carrying text.
+
+Full detail, including the porting contract and the contrast gotcha, in `docs/DESIGN.md`.
+
 ## House rules
 
 - Strict TS. `@typescript-eslint/no-explicit-any: error`. If you need `any`, write a comment explaining why.

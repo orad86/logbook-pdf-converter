@@ -1,6 +1,49 @@
 import type { Metadata, Viewport } from 'next';
+import { Fraunces, Assistant, Chivo_Mono } from 'next/font/google';
 import './globals.css';
 import RegisterSW from './register-sw';
+
+/**
+ * Fonts are loaded HERE, in the host app, and never inside components/ui.
+ * Primitives consume the resulting families indirectly through the
+ * --type-display / --type-body / --type-mono tokens that
+ * src/app/theme/logbook.css binds to these CSS variables. That indirection
+ * is what keeps src/components/ui portable — see its boundary test.
+ *
+ * All three are self-hosted by next/font, so nothing is fetched from a
+ * third-party origin at runtime and the "PDFs never leave your browser"
+ * claim stays literally true of every request the page makes.
+ */
+
+// Display serif. Variable optical-size axis, so the page title and a card
+// heading are separately optimised rather than one outline scaled.
+//
+// No `weight` here on purpose: next/font rejects `axes` alongside an
+// explicit weight list, since naming weights pins the variable font to
+// static instances. Omitting it loads the full variable range.
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  axes: ['SOFT', 'WONK', 'opsz'],
+  variable: '--font-fraunces',
+  display: 'swap',
+});
+
+// UI body face.
+const assistant = Assistant({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-assistant',
+  display: 'swap',
+});
+
+// Every numeral in the app: dates, clock times, block totals, the version
+// string, table headers, plate labels.
+const chivoMono = Chivo_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-chivo-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Logbook PDF Converter',
@@ -11,7 +54,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'Logbook PDF',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   icons: {
     icon: [
@@ -24,15 +67,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0ea5e9',
+  themeColor: '#f5f1e7',
   width: 'device-width',
   initialScale: 1,
+  // Required for the env(safe-area-inset-*) padding on <main> and the
+  // update toast to resolve to anything but 0 in an installed PWA. Without
+  // it the layout stops at the notch and the insets are silently zero.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${assistant.variable} ${chivoMono.variable}`}
+    >
+      <body className="contour min-h-dvh bg-paper text-ink antialiased">
         {children}
         <RegisterSW />
       </body>

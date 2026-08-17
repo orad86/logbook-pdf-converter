@@ -22,6 +22,7 @@ npm run test:e2e -- a11y.spec.ts
 | Toggle every flight checkbox | `Tab` to the master checkbox, then `Space` |
 | Toggle one flight checkbox | `Tab` to row, then `Space` |
 | Open Terms / Privacy | `Tab` to the footer button, then `Space` |
+| Open Support | `Tab` to the footer link, then `Enter` |
 | Close any modal | `Esc`, or `Tab` to the close button + `Space` |
 | Move column up / down (mapper) | `Tab` to the arrow button, then `Space` |
 
@@ -32,16 +33,23 @@ All modals trap focus while open and restore focus to the trigger element on clo
 - Every interactive element exposes a name via `aria-label`, visible text, or a `<label>` association.
 - Dialogs use `role="dialog"` + `aria-modal="true"` + `aria-labelledby` pointing at the dialog title.
 - Errors render under `role="alert"` so screen readers announce them automatically.
-- Decorative graphics (the logo in the header) use `alt=""` so they're skipped.
+- Decorative graphics (the mark in the header wordmark, the icons inside labelled controls) are inline SVG carrying `aria-hidden`, so they're skipped. Icon-only controls get their name from `aria-label` on the button, not from the glyph.
 
 ## Colour and contrast
 
-The palette pairs cyan accents (`#0ea5e9`) with slate text (`#e2e8f0` and lighter) on near-black backgrounds (`#0f172a`). All foreground/background pairs in the production UI clear the WCAG AA contrast ratio of 4.5:1 for normal text. The dark theme is the only theme; we do not honour `prefers-color-scheme: light` because the legibility budget is tighter than a single theme can satisfy reliably.
+The palette is the shared house design system — warm paper (`#f5f1e7`) with navy ink (`#14243b`) and an aviation-orange accent (`#c1521f`). See [`docs/DESIGN.md`](DESIGN.md) for the full token table and the layering contract.
+
+All foreground/background pairs in the production UI clear the WCAG AA ratio of 4.5:1 for normal text, and `tests/e2e/a11y.spec.ts` is what proves it rather than a claim in this file.
+
+One pairing needs care and is the most likely way to regress this: **`--ink-3` measures 4.9:1 against `--paper`, but only ~4.4:1 against `--paper-sunk`** — under the floor. On sunk surfaces (table headers, wells, code) use `--ink-2` instead.
+
+The light theme is the only theme; we do not honour `prefers-color-scheme: dark`. One theme is what the contrast budget can be held to reliably, and it is the one the rest of the product family uses.
 
 ## Motion and animation
 
-- No automatic animations beyond the modal fade-in (built into CSS, no JS).
-- We honour the user's `prefers-reduced-motion` via Tailwind's `motion-reduce:` utilities where animations exist.
+- The only automatic animations are the modal scrim fade and the parse spinner, both pure CSS.
+- `prefers-reduced-motion: reduce` is honoured **centrally**, in `src/app/theme/tailwind-bridge.css`: it zeroes the duration tokens and hard-stops every animation and transition. Components do not guard their own motion, so this cannot be forgotten at a call site.
+- Surfaces that carry text never animate opacity — partial opacity is partial contrast. See the note in [`docs/DESIGN.md`](DESIGN.md#never-animate-opacity-on-a-surface-that-carries-text).
 
 ## Reporting accessibility issues
 
