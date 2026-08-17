@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { SW_UPDATE_EVENT } from '@/app/register-sw';
+import { Button } from './ui';
 
 interface UpdateEventDetail {
   worker: ServiceWorker;
@@ -27,21 +28,23 @@ export default function UpdateToast() {
   if (!worker) return null;
 
   return (
+    // bottom-4 alone sits in the home-indicator zone on iPhone now that the
+    // layout extends under it (viewport-fit=cover); the inset floors it.
     <div
       role="status"
-      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border border-sky-700 bg-slate-900 shadow-lg p-4 text-sm flex items-start gap-3"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex max-w-sm animate-rise items-center gap-3 rounded-md border border-rule-strong bg-paper-raised p-4 text-sm shadow-lg"
     >
-      <div className="flex-1 space-y-1">
-        <div className="font-medium">A new version is available</div>
-        <div className="opacity-70 text-xs">Refresh to apply the update.</div>
+      <div className="flex-1 space-y-0.5">
+        <div className="font-medium text-ink">A new version is available</div>
+        <div className="text-xs text-ink-2">Refresh to apply the update.</div>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="primary"
+        size="sm"
         onClick={() => worker.postMessage({ type: 'SKIP_WAITING' })}
-        className="rounded bg-sky-600 hover:bg-sky-500 px-3 py-1 text-sm whitespace-nowrap"
       >
         Refresh
-      </button>
+      </Button>
     </div>
   );
 }

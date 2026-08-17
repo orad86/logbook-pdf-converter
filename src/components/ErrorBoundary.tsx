@@ -2,6 +2,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { log } from '@/lib/logger';
+import { Button } from './ui';
 
 interface Props {
   children: ReactNode;
@@ -45,27 +46,25 @@ export default class ErrorBoundary extends Component<Props, State> {
       return (
         <div
           role="alert"
-          className="m-6 rounded-lg border border-rose-700 bg-rose-900/20 p-5 text-sm space-y-3 max-w-2xl"
+          className="my-6 max-w-2xl space-y-3 rounded-md border border-danger/30 bg-danger-wash p-5 text-sm"
         >
-          <h2 className="text-base font-medium text-rose-200">Something went wrong</h2>
-          <p className="opacity-90">
-            The app hit an unexpected error. Try clicking reset; if it keeps happening, open DevTools, copy
-            the error from the console, and file an issue.
+          <h2 className="font-display text-base font-semibold text-danger">
+            Something went wrong
+          </h2>
+          <p className="text-ink-2">
+            The app hit an unexpected error. Try clicking reset; if it keeps happening, open
+            DevTools, copy the error from the console, and file an issue.
           </p>
-          <details className="opacity-80 text-xs">
+          <details className="text-xs text-ink-2">
             <summary className="cursor-pointer">Error details</summary>
-            <pre className="mt-2 overflow-auto whitespace-pre-wrap font-mono">
+            <pre className="mt-2 overflow-auto whitespace-pre-wrap rounded-sm bg-paper-sunk p-2 font-mono">
               {this.state.error.name}: {this.state.error.message}
               {this.state.error.stack ? `\n\n${this.state.error.stack}` : ''}
             </pre>
           </details>
-          <button
-            type="button"
-            onClick={this.reset}
-            className="rounded bg-sky-600 hover:bg-sky-500 px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-          >
+          <Button variant="primary" size="sm" onClick={this.reset}>
             Reset
-          </button>
+          </Button>
         </div>
       );
     }

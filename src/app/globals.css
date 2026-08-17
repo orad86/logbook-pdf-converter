@@ -1,14 +1,24 @@
-/* Tailwind 4 uses a single @import directive. The legacy
- * @tailwind base/components/utilities triple is replaced. */
+/**
+ * Stylesheet manifest. Order is load-bearing:
+ *   1. Tailwind
+ *   2. tokens.css        — house tokens (portable, no Tailwind syntax)
+ *   3. tailwind-bridge   — maps tokens into Tailwind, base + texture
+ *   4. logbook.css       — app overrides (accent + fonts) LAST, so
+ *                          `@theme inline` utilities resolve to these values
+ *
+ * Tailwind 4 uses a single @import directive; the legacy
+ * @tailwind base/components/utilities triple is replaced.
+ *
+ * The body background and colour are set by the bridge's @layer base from
+ * --paper / --ink. Do not re-declare them here.
+ *
+ * See src/app/theme/tokens.css for the naming rules that keep the token
+ * layer free of Tailwind namespace collisions, and docs/DESIGN.md for the
+ * three-layer contract.
+ */
+
 @import 'tailwindcss';
 
-@theme {
-  --color-background: #0f172a;
-  --color-foreground: #f1f5f9;
-}
-
-html,
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-}
+@import './theme/tokens.css';
+@import './theme/tailwind-bridge.css';
+@import './theme/logbook.css';

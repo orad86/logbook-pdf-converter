@@ -1,0 +1,36 @@
+/**
+ * APP LAYER — Logbook PDF Converter's identity within the house style.
+ *
+ * This is the ONLY file that may diverge from the shared design system, and
+ * it is deliberately tiny: tokens.css and tailwind-bridge.css are ports of
+ * the house layer from skytutor-agent and must stay diffable against it.
+ *
+ * Permitted overrides: --accent, --accent-text, --accent-strong,
+ * --accent-wash, and the --type-* families. Nothing else — if a surface
+ * needs something more, it belongs in the house layer, which means it also
+ * belongs in every sibling app.
+ *
+ * Loaded AFTER tokens.css, and the bridge uses `@theme inline`, so every
+ * Tailwind utility picks these up automatically.
+ *
+ * See docs/DESIGN.md.
+ */
+
+:root {
+  /* This app keeps the house aviation orange unchanged, so the contrast
+     ratios measured upstream still hold: --accent-text 5.2:1 and
+     --accent-strong 5.5:1 with an --ink-inverse label, both against
+     --paper. Substituting a hue here means re-checking both. */
+  --accent: #c1521f;
+  --accent-text: #a8461a;
+  --accent-strong: #b0491a;
+  --accent-wash: #c1521f14;
+
+  /* Bound by next/font in src/app/layout.tsx. This app is English-only, so
+     it takes three of the house's four faces — skytutor-agent's fourth,
+     Frank Ruhl Libre, exists purely for the Hebrew glyphs Fraunces has no
+     coverage for and would be dead weight here. */
+  --type-display: var(--font-fraunces), Georgia, serif;
+  --type-body: var(--font-assistant), system-ui, sans-serif;
+  --type-mono: var(--font-chivo-mono), ui-monospace, Menlo, monospace;
+}
