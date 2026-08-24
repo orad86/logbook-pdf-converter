@@ -63,12 +63,12 @@ describe('csv-logten', () => {
     expect([bytes[0], bytes[1], bytes[2]]).toEqual([0xef, 0xbb, 0xbf]);
   });
 
-  it('emits the exact header row LogTen accepts (incl. the "Airfraft" typo)', async () => {
+  it('emits the exact header row LogTen accepts', async () => {
     const csv = await blobToText(csvLogten.format([picFlight]));
     // Response.text() decoder strips a leading BOM, so split[0] is the
     // header string verbatim.
     expect(csv.split('\r\n')[0]).toBe(
-      'DATE,Airfraft Type,Aircraft Id,#Flight,OUT,FROM,TO,In,Total Time,Day Ldg,PIC/P1 Crew,SIC/P2 Crew,SIC,PIC',
+      'DATE,Aircraft Type,Aircraft Id,#Flight,OUT,FROM,TO,In,Total Time,Day Ldg,PIC/P1 Crew,SIC/P2 Crew,SIC,PIC',
     );
   });
 
