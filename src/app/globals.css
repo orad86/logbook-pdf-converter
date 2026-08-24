@@ -19,6 +19,13 @@
 
 @import 'tailwindcss';
 
+/* Test files are not markup. Tailwind's scanner is a regex over raw source,
+ * so a class name quoted in a test — theme-syntax.test.ts documents the
+ * broken v3 spellings it exists to catch — otherwise generates a real (dead)
+ * rule in the bundle. */
+@source not "../**/*.test.ts";
+@source not "../**/*.test.tsx";
+
 @import './theme/tokens.css';
 @import './theme/tailwind-bridge.css';
 @import './theme/logbook.css';

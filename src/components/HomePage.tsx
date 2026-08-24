@@ -49,7 +49,12 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
     // `max()` floor is what applies everywhere except an installed PWA and
     // the Capacitor shell. Horizontal insets are only non-zero in landscape
     // on a notched iPhone, which Info.plist does not permit, so px stays plain.
-    <main className="mx-auto min-h-dvh max-w-6xl space-y-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+    // flex-col + `mt-auto` on the footer, rather than a plain block: before a
+    // PDF is dropped the page is barely a third of a phone screen, which left
+    // the footer floating in the middle of the viewport with paper below it.
+    // Now the empty state fills the screen and the footer sits at the bottom.
+    // With results loaded the content overflows and mt-auto does nothing.
+    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
       <DisclaimerModal />
       <UpdateToast />
       <ErrorBoundary>
@@ -133,7 +138,7 @@ export default function HomePage({ termsMd, privacyMd }: HomePageProps) {
           </>
         ) : null}
 
-        <Footer onOpenLegal={setLegalDoc} />
+        <Footer onOpenLegal={setLegalDoc} className="mt-auto" />
 
         {legalDoc ? (
           <LegalModal

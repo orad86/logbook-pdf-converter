@@ -60,3 +60,10 @@ public/icons/icon-*.png
 public/icons/AppIcon-*.png
 public/favicon.ico
 .vercel
+
+# App Store screenshots, rendered from the built bundle by
+# scripts/generate-screenshots.mjs. Deliberately not committed: they are
+# ~3.7 MB of regenerable binary per run, and keeping them in the tree is
+# exactly how the previous set silently went stale against a redesign.
+# Regenerate before every submission with `npm run screenshots`.
+design/screenshots/
