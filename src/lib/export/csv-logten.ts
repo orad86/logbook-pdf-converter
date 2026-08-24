@@ -8,7 +8,7 @@
  * decimal Total Time gets coerced to a 0.1-hour minimum increment. The
  * exact format below is what LogTen accepts:
  *
- *   DATE, Airfraft Type, Aircraft Id, #Flight, OUT, FROM, TO, In,
+ *   DATE, Aircraft Type, Aircraft Id, #Flight, OUT, FROM, TO, In,
  *   Total Time, Day Ldg, PIC/P1 Crew, SIC/P2 Crew, SIC, PIC
  *
  * Fixed rules (the caller's `dateFormat` / `timeFormat` options are
@@ -26,8 +26,18 @@
  * - `PIC/P1 Crew` is the captain's name (`leg.pic`).
  * - `SIC/P2 Crew` is the second-pilot's name (`leg.sic`). Empty when
  *   the parser didn't capture one &mdash; not every source records it.
- * - The "Airfraft Type" typo in the header is intentional: matching it
- *   verbatim is what makes the loader recognise the column.
+ * - The aircraft-type column header is spelled "Aircraft Type".
+ *
+ *   HISTORY, because this is the one line here most likely to be "fixed"
+ *   in the wrong direction: it previously read "Airfraft", and the comment
+ *   claimed the typo was required verbatim for LogTen's loader to
+ *   recognise the column. That was corrected deliberately (issue #98).
+ *
+ *   If LogTen ever starts dropping the aircraft type on import while the
+ *   other columns land, this header is the first thing to suspect — the
+ *   importer matches on header text and fails silently, so the symptom is
+ *   missing data rather than an error. Reverting is a one-word change
+ *   here plus the expected header in csv-logten.test.ts.
  * - Output is UTF-8 with BOM so loaders that don't sniff encoding read
  *   non-ASCII names correctly.
  */
@@ -59,7 +69,7 @@ function sicTime(leg: FlightLeg): string {
 
 const columns: ColumnSpec[] = [
   { id: 'date', header: 'DATE', project: (l) => formatDateDdMmYyyy(l.date) },
-  { id: 'aircraftType', header: 'Airfraft Type', project: (l) => l.aircraftType },
+  { id: 'aircraftType', header: 'Aircraft Type', project: (l) => l.aircraftType },
   { id: 'aircraftReg', header: 'Aircraft Id', project: (l) => l.aircraftReg },
   { id: 'flightNumber', header: '#Flight', project: (l) => l.flightNumber ?? '' },
   { id: 'out', header: 'OUT', project: (l) => formatTime(l.outUtc, 'hhmm') },

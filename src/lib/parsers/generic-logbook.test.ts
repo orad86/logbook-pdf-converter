@@ -183,6 +183,25 @@ describe('genericLogbook adapter', () => {
     });
   });
 
+  describe('parse() — warnings are meaningful', () => {
+    // A warning only carries information if a correct parse is silent. Both
+    // fixtures parse cleanly, so neither may report an aircraft-type
+    // warning. Before the shape recogniser landed, layout A produced one
+    // per row — a 15-leg report showed "15 warnings" against a completely
+    // correct extraction, which taught the reader to ignore the count.
+    it('layout A parses every aircraft type without warning', () => {
+      const { legs, warnings } = genericLogbook.parse(layoutA());
+      expect(legs.every((l) => l.aircraftType.length > 0)).toBe(true);
+      expect(warnings.filter((w) => /aircraft type/i.test(w.message))).toEqual([]);
+    });
+
+    it('layout B parses every aircraft type without warning', () => {
+      const { legs, warnings } = genericLogbook.parse(layoutB());
+      expect(legs.every((l) => l.aircraftType.length > 0)).toBe(true);
+      expect(warnings.filter((w) => /aircraft type/i.test(w.message))).toEqual([]);
+    });
+  });
+
   describe('parse() — robustness', () => {
     it('does not throw on rows with insufficient structure', () => {
       const doc = buildPdfDoc([['05-01-2026 some random words 06:55']]);

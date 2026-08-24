@@ -7,7 +7,7 @@
  */
 
 import type { Classification, ParsedDate } from './classify';
-import { NEXT_DAY_MARKER, isAirport } from './classify';
+import { NEXT_DAY_MARKER } from './classify';
 import { mapRoleTag } from './role-tags';
 
 export interface ExtractResult<T> {
@@ -117,25 +117,45 @@ export function inferNextDayFromTimes(out: string, inn: string): boolean {
 }
 
 /**
- * Aircraft type: structured fallback chain. Each fallback that fires
- * pushes a `warning` into the result so silent guesses surface in the UI.
+ * Aircraft type.
+ *
+ * Identified by token shape, not by column position — see `isAircraftType`
+ * in classify.ts for the shape and why it is decidable. When the row holds
+ * exactly one type-shaped token, that token IS the type and no warning is
+ * raised; there is nothing being guessed.
+ *
+ * This used to work the other way round: the primary path scanned the span
+ * between the date and the OUT time, which is empty in the common airline
+ * layout (`date FROM out TO in TYPE REG ...`), so every row fell through to
+ * "token preceding the registration" and warned. A correct parse of a
+ * 15-leg report produced 15 warnings, which trained the reader to ignore
+ * them — the opposite of what a warning is for.
+ *
+ * The positional fallbacks are kept for rows where the shape genuinely does
+ * not resolve, and those still warn, because there they really are guesses.
  */
 export function extractAircraftType(c: Classification, fromIdx: number, outIdx: number, inIdx: number): ExtractResult<string> {
-  // Primary: short alphanumeric token between date and OUT that isn't
-  // a registration, an airport, or another known shape.
-  for (let i = c.dateIdx + 1; i < outIdx; i++) {
-    const t = c.tokens[i]!;
-    if (
-      i !== c.regIdx &&
-      i !== fromIdx &&
-      t.length >= 2 &&
-      t.length <= 6 &&
-      /^[A-Z][A-Z0-9]+$/.test(t) &&
-      !isAirport(t)
-    ) {
-      return { value: t };
-    }
+  // Primary: the row's own type-shaped tokens.
+  const candidates = c.typeIdx.filter((i) => i !== c.regIdx && i !== fromIdx);
+
+  if (candidates.length === 1) {
+    return { value: c.tokens[candidates[0]!]! };
   }
+
+  if (candidates.length > 1) {
+    // Genuinely ambiguous. Prefer the one immediately before the
+    // registration — type and tail number are printed as a pair in every
+    // layout seen so far — and say that a choice was made.
+    const beforeReg = candidates.find((i) => i === c.regIdx - 1);
+    const chosen = beforeReg ?? candidates[0]!;
+    return {
+      value: c.tokens[chosen]!,
+      warning:
+        `row has ${candidates.length} aircraft-type-shaped tokens ` +
+        `(${candidates.map((i) => c.tokens[i]!).join(', ')}); used ${c.tokens[chosen]!}`,
+    };
+  }
+
   // Fallback 1: token immediately preceding the registration.
   if (c.regIdx > 0 && /^[A-Z0-9]+$/.test(c.tokens[c.regIdx - 1]!)) {
     return {
