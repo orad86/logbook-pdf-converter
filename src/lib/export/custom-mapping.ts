@@ -204,12 +204,39 @@ export function loadMapping(adapterId: string, storage: StorageLike | null = saf
   }
 }
 
-export function saveMapping(mapping: ColumnMapping, storage: StorageLike | null = safeStorage()): void {
-  if (!storage) return;
-  storage.setItem(STORAGE_PREFIX + mapping.adapterId, JSON.stringify(mapping));
+/**
+ * Persist a mapping. Returns false when it could not be stored.
+ *
+ * `setItem` throws on quota exhaustion and in some privacy modes, and this
+ * is called straight from the column mapper's Save handler — so an
+ * unguarded throw escaped a React event handler into the ErrorBoundary and
+ * replaced the whole page, losing the user's parsed legs because a
+ * *preference* could not be saved. The read path was already guarded; this
+ * is the same treatment.
+ */
+export function saveMapping(
+  mapping: ColumnMapping,
+  storage: StorageLike | null = safeStorage(),
+): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(STORAGE_PREFIX + mapping.adapterId, JSON.stringify(mapping));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-export function clearMapping(adapterId: string, storage: StorageLike | null = safeStorage()): void {
-  if (!storage) return;
-  storage.removeItem(STORAGE_PREFIX + adapterId);
+/** Forget a saved mapping. Returns false when storage refused. */
+export function clearMapping(
+  adapterId: string,
+  storage: StorageLike | null = safeStorage(),
+): boolean {
+  if (!storage) return false;
+  try {
+    storage.removeItem(STORAGE_PREFIX + adapterId);
+    return true;
+  } catch {
+    return false;
+  }
 }

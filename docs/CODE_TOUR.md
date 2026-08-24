@@ -17,11 +17,22 @@ A 5-minute walk through the source tree for new contributors. Read this once; th
 src/
   app/            Next.js App Router — one client-rendered page.
                   page.tsx is a thin shell; the real UI lives in HomePage.
+    support/      Static support page. Apple's review requires a reachable
+                  Support URL; the footer links to it.
+    theme/        The house design system. tokens.css and
+                  tailwind-bridge.css are ports — don't edit them.
+                  See docs/DESIGN.md.
   components/     React components, all 'use client'. See "Component tree".
+    ui/           Portable house primitives (Button, Card, Field, …).
+                  May not import app code — boundary.test.ts enforces it.
+    brand/        This app's mark and wordmark. Identity, not primitives.
+    home/         The drop → parse pipeline hook.
   lib/
     pdf/          Talks to pdfjs-dist. Only file that touches that library.
     parsers/      Input side: PDF → FlightLeg[].
     export/       Output side: FlightLeg[] → CSV/JSON Blob.
+    csp.ts        The Content-Security-Policy, shared by vercel.json and
+                  the Capacitor <meta>. connect-src is the privacy promise.
   types/
     flight.ts     Canonical FlightLeg model. Don't add fields without
                   bumping MODEL_VERSION (see docs/MODEL.md).
@@ -32,11 +43,12 @@ src/
 ```
 page.tsx
   └─ HomePage.tsx                    layout + composition only
+       ├─ brand/Logo (Wordmark)      mark + name, drawn from theme tokens
        ├─ DisclaimerModal            one-time legal acknowledgement
        ├─ UpdateToast                shown when a new SW is waiting
        ├─ ErrorBoundary
        │    ├─ PdfDropzone           drag/drop + tap-to-pick
-       │    ├─ ExtractionSummary     file/format/period header
+       │    ├─ ExtractionSummary     stat tiles + parse warnings
        │    ├─ FlightPreviewTable    per-row include checkboxes
        │    ├─ ExportMenu            profile picker + download
        │    │    └─ ColumnMapperModal
@@ -45,6 +57,10 @@ page.tsx
        │    └─ LegalModal            Terms / Privacy reader
        └─ Footer
 ```
+
+`Modal.tsx` is the one scrim + panel implementation, used by all three
+modals above. It lives in `components/` rather than `components/ui/`
+because it depends on `useModalA11y`, and `ui/` may not import app code.
 
 State and async work for the drop → parse pipeline live in [`src/components/home/useFileExtraction.ts`](../src/components/home/useFileExtraction.ts). HomePage is just composition + layout.
 

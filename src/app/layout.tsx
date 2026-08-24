@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Assistant, Chivo_Mono } from 'next/font/google';
 import './globals.css';
+import { CSP_META } from '@/lib/csp';
 import RegisterSW from './register-sw';
 
 /**
@@ -82,6 +83,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="en"
       className={`${fraunces.variable} ${assistant.variable} ${chivoMono.variable}`}
     >
+      <head>
+        {/* Production only: `next dev` needs eval for HMR, which this policy
+            forbids. The hosted build gets the same policy as a real response
+            header from vercel.json; this meta is what covers the Capacitor
+            build, where the app is served from the bundle and there is no
+            server to set one. */}
+        {process.env.NODE_ENV === 'production' ? (
+          <meta httpEquiv="Content-Security-Policy" content={CSP_META} />
+        ) : null}
+      </head>
       <body className="contour min-h-dvh bg-paper text-ink antialiased">
         {children}
         <RegisterSW />
