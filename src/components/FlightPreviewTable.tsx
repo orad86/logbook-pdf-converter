@@ -65,7 +65,7 @@ export default function FlightPreviewTable({ legs, selected, onToggle, onToggleA
                   if (el) el.indeterminate = indeterminate;
                 }}
                 onChange={(e) => onToggleAll(e.target.checked)}
-                className="size-4 align-middle accent-[--accent-strong]"
+                className="size-4 align-middle accent-(--accent-strong)"
               />
             </Th>
             <Th>Date</Th>
@@ -90,7 +90,7 @@ export default function FlightPreviewTable({ legs, selected, onToggle, onToggleA
               <tr
                 key={i}
                 className={cn(
-                  'border-b border-rule transition-colors duration-[--dur-fast] last:border-0',
+                  'border-b border-rule transition-colors duration-(--dur-fast) last:border-0',
                   sim ? 'bg-warn-wash' : 'hover:bg-accent-wash',
                   // Excluded rows recede, but stay legible — this is the
                   // control the user reads to decide what to re-include.
@@ -103,7 +103,7 @@ export default function FlightPreviewTable({ legs, selected, onToggle, onToggleA
                     aria-label={`Include the flight on ${l.date} from ${l.from} to ${l.to}`}
                     checked={included}
                     onChange={() => onToggle(i)}
-                    className="size-4 align-middle accent-[--accent-strong]"
+                    className="size-4 align-middle accent-(--accent-strong)"
                   />
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 font-mono tabular-nums">{l.date}</td>

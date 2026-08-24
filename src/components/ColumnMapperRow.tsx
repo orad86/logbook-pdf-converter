@@ -40,7 +40,7 @@ export default function ColumnMapperRow({
         checked={!hidden}
         onChange={(e) => onSetHidden(base.id, !e.target.checked)}
         aria-label={`Include the ${base.header} column`}
-        className="size-4 shrink-0 accent-[--accent-strong]"
+        className="size-4 shrink-0 accent-(--accent-strong)"
       />
       <Input
         type="text"

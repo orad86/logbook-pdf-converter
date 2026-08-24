@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { FlightLeg, ParseWarning } from '@/types/flight';
-import { IconAlert } from './ui';
+import { IconAlert, cn } from './ui';
 
 interface Props {
   formatLabel: string;
@@ -31,9 +31,17 @@ function fmtHm(mins: number): string {
  * annotation, and what the totals block at the foot of a paper logbook page
  * looks like.
  */
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+function Stat({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="space-y-1">
+    <div className={cn('space-y-1', className)}>
       <span className="plate-label block">{label}</span>
       <span className="block font-mono text-lg font-medium tabular-nums text-ink">{children}</span>
     </div>
@@ -52,10 +60,10 @@ export default function ExtractionSummary({ formatLabel, confidence, legs, warni
         <Stat label="Flights">{flights.length}</Stat>
         {sims.length > 0 ? <Stat label="Sim sessions">{sims.length}</Stat> : null}
         <Stat label="Total block">{fmtHm(totalMinutes(flights))}</Stat>
-        <Stat label="Period">
-          <span className="text-sm">{period}</span>
+        <Stat label="Period" className="col-span-2 sm:col-span-1">
+          <span className="whitespace-nowrap text-sm">{period}</span>
         </Stat>
-        <Stat label="Format">
+        <Stat label="Format" className="col-span-2 sm:col-span-1 lg:col-span-2">
           <span className="font-sans text-sm">
             {formatLabel}{' '}
             <span className="text-ink-2">({(confidence * 100).toFixed(0)}%)</span>

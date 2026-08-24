@@ -16,7 +16,7 @@ import { cn } from './cn';
  */
 const CONTROL =
   'w-full rounded-sm border border-rule-strong bg-paper-raised px-3 py-2 text-sm text-ink ' +
-  'placeholder:text-ink-3 transition-colors duration-[--dur-fast] ' +
+  'placeholder:text-ink-3 transition-colors duration-(--dur-fast) ' +
   'hover:border-ink-3 disabled:cursor-not-allowed disabled:bg-paper-sunk disabled:text-ink-3';
 
 const INVALID = 'border-danger hover:border-danger';
@@ -109,7 +109,7 @@ export function Checkbox({ label, className, ...rest }: CheckboxProps) {
     >
       <input
         type="checkbox"
-        className="size-4 shrink-0 accent-[--accent-strong]"
+        className="size-4 shrink-0 accent-(--accent-strong)"
         {...rest}
       />
       {label}
