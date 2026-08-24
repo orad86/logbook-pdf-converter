@@ -6,6 +6,7 @@ import {
   isTime,
   isAirport,
   isRegistration,
+  isAircraftType,
   isInt,
   matchPilotFlyingTag,
   isPlainFuncTag,
@@ -126,6 +127,37 @@ describe('classifyTokens', () => {
     const c = classifyTokens('05-01-2026 C650 YY-AAA YYAAA 01-2026/3 06:55 LLAA LLBB 08:05 01:10 01:10 00:00 00:55 0 1 <FO> Coma 09:30 09:30 212 01:10');
     const ints = c.intIdxBeforeFunc.map((i) => c.tokens[i]);
     expect(ints).toEqual(['0', '1']);
+  });
+
+  it('recognises aircraft-type shapes without a fleet list', () => {
+    // The shape is "2-4 uppercase alphanumerics with BOTH a letter and a
+    // digit". That is what separates a type from the tokens it sits among.
+    for (const t of ['74F', 'B744', 'C650', 'B738', 'A320', 'A20N', 'B77W', 'E190', 'DH8D', 'MD11', 'BCS3']) {
+      expect(isAircraftType(t), `${t} should be a type`).toBe(true);
+    }
+    for (const t of [
+      'EGLL', 'LLBB', 'AAA', // airports: all letters
+      'PIC', 'FO', 'FOS', // role tags: all letters
+      '0', '1', '212', '1151', // landings, distances: all digits
+      'G-EUAA', 'XX-AAA', // registrations: hyphen
+      '01-2026/3', // flight number: hyphen + slash
+      '06:30', // time: colon
+      'Coma', // name: mixed case
+      'PILOTA', 'HARRIS', // names: too long, no digit
+      '05NOV2025', // date: too long
+    ]) {
+      expect(isAircraftType(t), `${t} should NOT be a type`).toBe(false);
+    }
+  });
+
+  it('collects every type-shaped token so ambiguity is visible', () => {
+    // One candidate means identified; the extractor only warns when a row
+    // offers more than one. See extractAircraftType.
+    const one = classifyTokens('05OCT2025 AAA 20:53 BBB 02:22 + 74F XX-AAA 5:29 PILOTA, FIRSTA 1 0 0:00 5:29');
+    expect(one.typeIdx.map((i) => one.tokens[i])).toEqual(['74F']);
+
+    const two = classifyTokens('05OCT2025 AAA 20:53 BBB 02:22 A12 74F XX-AAA 5:29 PILOTA 1 0 0:00 5:29');
+    expect(two.typeIdx.map((i) => two.tokens[i])).toEqual(['A12', '74F']);
   });
 
   it('flags 2-digit year as a sim-row marker', () => {

@@ -104,23 +104,46 @@ describe('hasNextDayMarker / inferNextDayFromTimes', () => {
 });
 
 describe('extractAircraftType', () => {
-  it('finds the type for layout A (via fallback before regIdx)', () => {
-    // Layout A has no token between date and OUT that fits the primary
-    // criteria, so the fallback (token preceding regIdx) fires. The
-    // warning surfaces in the UI as an explicit best-effort signal.
-    const c = classifyTokens(LAYOUT_A);
+  /** Run the extractor over a raw row the way the parser does. */
+  function typeOf(line: string) {
+    const c = classifyTokens(line);
     const a = extractAirports(c)!;
     const t = extractTimes(c, a.toIdx)!;
-    const r = extractAircraftType(c, a.fromIdx, t.outIdx, t.inIdx);
+    return extractAircraftType(c, a.fromIdx, t.outIdx, t.inIdx);
+  }
+
+  it('identifies a digit-led type (layout A) with no warning', () => {
+    // Regression: this row used to reach the "token preceding registration"
+    // fallback and warn, because the old primary path only scanned between
+    // the date and the OUT time — a span that is empty in this layout. A
+    // clean parse must not warn, or the warning count stops meaning anything.
+    const r = typeOf(LAYOUT_A);
     expect(r.value).toBe('74F');
-    expect(r.warning).toContain('preceding registration');
+    expect(r.warning).toBeUndefined();
   });
-  it('finds the type for layout B', () => {
-    const c = classifyTokens(LAYOUT_B_FLY);
-    const a = extractAirports(c)!;
-    const t = extractTimes(c, a.toIdx)!;
-    const r = extractAircraftType(c, a.fromIdx, t.outIdx, t.inIdx);
+
+  it('identifies a letter-led type (layout B) with no warning', () => {
+    const r = typeOf(LAYOUT_B_FLY);
     expect(r.value).toBe('C650');
+    expect(r.warning).toBeUndefined();
+  });
+
+  it('does not mistake ICAO airports or role tags for a type', () => {
+    // Every non-type token here is all-letters or all-digits, so the
+    // mixed letter-and-digit shape is what disambiguates.
+    const r = typeOf('05NOV2025 EGLL 06:30 LFPG 07:45 B738 G-EUAA 1:15 HARRIS, DANIEL 1 0 0:00 1:15');
+    expect(r.value).toBe('B738');
+    expect(r.warning).toBeUndefined();
+  });
+
+  it('warns and prefers the token before the registration when ambiguous', () => {
+    // A row carrying a second type-shaped token (here a short flight
+    // number, A12) is genuinely ambiguous — so it warns, and says which
+    // candidates it saw rather than silently picking one.
+    const r = typeOf('05NOV2025 EGLL 06:30 LFPG 07:45 A12 B738 G-EUAA 1:15 HARRIS 1 0 0:00 1:15');
+    expect(r.value).toBe('B738');
+    expect(r.warning).toContain('A12');
+    expect(r.warning).toContain('B738');
   });
 });
 

@@ -46,6 +46,7 @@ The parser exploits that. For each row it classifies tokens by *shape* (date / t
 | Time | `HH:mm` or `H:mm` | `06:55`, `5:29` |
 | Airport | 3 or 4 uppercase letters | `LLAA`, `JFK` |
 | Registration | `<X>-<Y>` with letters/digits | `XX-AAA`, `N12345-X` |
+| Aircraft type | 2&ndash;4 uppercase alphanumerics with **both** a letter and a digit | `B738`, `C650`, `74F`, `A20N` |
 | Pilot-flying tag | `<FUNC>` (literal angle brackets) | `<FO>`, `<PIC>` |
 | Plain function tag | `PIC \| SIC \| FO \| FOT \| FOS \| CRUISE \| CA` | `FO` |
 | Next-day marker | literal `+` after the in-time | `02:22 +` |
@@ -62,7 +63,11 @@ Per row:
 4. **IN** = first time-shaped token at index `> toIdx`.
 5. **Block / total** = first time-shaped token after IN that differs from IN. If the row repeats IN's value (some sources duplicate the time column for "in" and "block"), we walk past it. If no time follows IN at all, we synthesise from `IN - OUT` (handles overnight rolls).
 6. **Next-day arrival** = literal `+` after IN, OR inferred when `IN < OUT` minutes-of-day.
-7. **Aircraft type** = first short alphanumeric token between date and OUT that isn't a registration or airport. Falls back to the token immediately preceding the registration. Falls back to the token immediately after IN.
+7. **Aircraft type** = the row's type-shaped token (see the recogniser table). Exactly one candidate means the type is *identified* and no warning is raised. Two or more means the row is genuinely ambiguous: the one immediately preceding the registration wins, and the warning names every candidate. Zero candidates falls back to the token preceding the registration, then the token after IN &mdash; both of which warn, because there they really are guesses.
+
+   The mixed letter-and-digit requirement is what makes the shape decidable against the tokens it sits among: airports and role tags are all letters, landings and distances are all digits, registrations and flight numbers carry `-` or `/`. The cost is that all-letter ICAO designators (`CONC`, `GLID`) are indistinguishable from an airport code and fall through to the warning fallbacks.
+
+   This rule replaced a positional one that scanned only between the date and the OUT time &mdash; a span that is empty in the common `date FROM out TO in TYPE REG` layout, so every row warned even when the extraction was perfect. See "When you fix a parser bug" below: a warning is only information if a correct parse is silent.
 8. **Registration** = first registration-shaped token.
 9. **Pilot flying** = `true` iff a `<FUNC>` (angle-bracketed) token exists in the row. Otherwise unset.
 10. **Pilot function** = the `FUNC` from the angle-bracketed tag, or the first plain function tag, or the default `'FO'`.

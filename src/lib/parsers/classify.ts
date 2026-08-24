@@ -27,6 +27,26 @@ const PILOT_FLYING_TAG = /^<([A-Z]+)>$/;
 const INT_TOKEN = /^\d{1,4}$/;
 export const NEXT_DAY_MARKER = '+';
 
+// Aircraft type designator: 2-4 uppercase alphanumerics carrying BOTH a
+// letter and a digit. Covers ICAO Doc 8643 designators (B738, A320, A20N,
+// B77W, E190, CRJ9, DH8D, MD11, BCS3) and the digit-led operator codes that
+// appear alongside them (74F). Deliberately source-agnostic: no operator
+// fleet list, no column position.
+//
+// The mixed letter-and-digit requirement is what makes the shape decidable
+// rather than a guess. It excludes:
+//   - airports    ALL letters   (LLBB, EGLL)
+//   - role tags   ALL letters   (PIC, FO, FOS)
+//   - landings / distances  ALL digits  (0, 1, 212)
+//   - registrations and flight numbers  contain '-' or '/'
+//   - names       mixed case or too long
+//
+// The cost is that all-letter designators (CONC, GLID, BALL) are not
+// recognised by shape. They are vanishingly rare in the airline reports
+// this parser targets and are indistinguishable from an airport code, so
+// they fall through to the positional fallbacks in extract.ts, which warn.
+const AIRCRAFT_TYPE = /^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{2,4}$/;
+
 const MONTHS: Record<string, string> = {
   JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06',
   JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12',
@@ -50,6 +70,10 @@ export interface Classification {
   timeIdx: number[];
   /** Index of the first registration-shaped token, or -1. */
   regIdx: number;
+  /** Indices of every aircraft-type-shaped token after the date. Plural
+   *  because one candidate means the type is identified, while two or more
+   *  means the row is genuinely ambiguous and the extractor must say so. */
+  typeIdx: number[];
   /** Index of the angle-bracketed pilot-flying tag (e.g. <FO>), or -1. */
   pfIdx: number;
   /** Function tag captured from the angle brackets, e.g. 'FO'. */
@@ -101,6 +125,7 @@ export function parseDate(token: string): ParsedDate | null {
 export const isTime = (t: string): boolean => TIME_HHMM.test(t);
 export const isAirport = (t: string): boolean => AIRPORT.test(t);
 export const isRegistration = (t: string): boolean => REG.test(t);
+export const isAircraftType = (t: string): boolean => AIRCRAFT_TYPE.test(t);
 export const isInt = (t: string): boolean => INT_TOKEN.test(t);
 export const matchPilotFlyingTag = (t: string): RegExpExecArray | null => PILOT_FLYING_TAG.exec(t);
 export const isPlainFuncTag = (t: string): boolean => PLAIN_FUNC_TAG_RE.test(t);
@@ -118,6 +143,7 @@ export function classifyTokens(line: string): Classification {
     airportIdx: [],
     timeIdx: [],
     regIdx: -1,
+    typeIdx: [],
     pfIdx: -1,
     pfTag: null,
     plainFuncIdx: -1,
@@ -143,6 +169,7 @@ export function classifyTokens(line: string): Classification {
     if (isAirport(t) && c.airportIdx.length < 2) c.airportIdx.push(i);
     if (isTime(t)) c.timeIdx.push(i);
     if (isRegistration(t) && c.regIdx < 0) c.regIdx = i;
+    if (isAircraftType(t)) c.typeIdx.push(i);
 
     const pfMatch = matchPilotFlyingTag(t);
     if (pfMatch && c.pfIdx < 0) {

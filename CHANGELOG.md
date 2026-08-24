@@ -6,6 +6,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Fixed
 
+- **Aircraft type is now identified, not guessed.** The extractor's primary path only scanned tokens between the date and the OUT time &mdash; a span that is empty in the common airline layout (`date FROM out TO in TYPE REG ...`), so every row fell through to the "token preceding the registration" fallback and raised a warning. A correct parse of a 15-leg report reported 15 warnings, which trained the reader to ignore the count. The type is now recognised by its own token shape (2&ndash;4 uppercase alphanumerics carrying both a letter and a digit), which is decidable against the airports, role tags, landings and registrations it sits among. Rows carrying more than one type-shaped token are still genuinely ambiguous and still warn &mdash; now naming the candidates. Closes #98.
+- **LogTen Pro (CSV): aircraft-type column header spelling.** The header read `Airfraft Type`; a source comment claimed the misspelling was required verbatim by LogTen's importer. It now reads `Aircraft Type`. If aircraft types stop importing while other columns land, this header is the first thing to suspect &mdash; LogTen matches on header text and fails silently.
 - **iOS Capacitor: Download CSV/JSON button was unresponsive.** WKWebView ignores `anchor[download]` and silently drops navigations to `blob:` URLs, so the export flow was a no-op in the native shell. `ExportMenu` now detects the Capacitor runtime and hands the file to the iOS share sheet via `navigator.share({ files })`, which exposes *Save to Files*, AirDrop, Mail, etc. Mobile-browser and desktop paths are unchanged. Closes #87.
 
 ### Model (MODEL_VERSION 0.1.0 &rarr; 0.2.0)
@@ -14,7 +16,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Export
 
-- **LogTen Pro (CSV)** &mdash; profile now produces the role-split schema verified to import into LogTen Pro (and the "טעינת שעות לוגבוק" loader): `DATE, Airfraft Type, Aircraft Id, #Flight, OUT, FROM, TO, In, Total Time, Day Ldg, PIC/P1 Crew, SIC/P2 Crew, SIC, PIC`. Date is `DD-MM-YYYY`, all times are `HH:mm`, UTF-8 BOM. `SIC/P2 Crew` is populated from `leg.sic`.
+- **LogTen Pro (CSV)** &mdash; profile now produces the role-split schema verified to import into LogTen Pro (and the "טעינת שעות לוגבוק" loader): `DATE, Aircraft Type, Aircraft Id, #Flight, OUT, FROM, TO, In, Total Time, Day Ldg, PIC/P1 Crew, SIC/P2 Crew, SIC, PIC`. Date is `DD-MM-YYYY`, all times are `HH:mm`, UTF-8 BOM. `SIC/P2 Crew` is populated from `leg.sic`.
 - **Generic CSV** &mdash; gains a `sic` column so round-trips preserve the second-pilot name.
 - Standalone "Pilot logbook hours (CSV)" profile removed (its schema replaced LogTen's).
 
