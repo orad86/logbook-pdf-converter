@@ -16,8 +16,10 @@ interface Props {
   adapter: OutputAdapter;
   /** Current saved mapping for this adapter (parent owns it). */
   mapping: ColumnMapping;
-  /** Persist + close. The parent updates its own state with the new value. */
-  onSave: (next: ColumnMapping) => void;
+  /** Persist + close. The parent updates its own state with the new value.
+   *  `persisted` is false when the browser refused to store it — the mapping
+   *  still applies to this download, it just will not survive a reload. */
+  onSave: (next: ColumnMapping, persisted: boolean) => void;
   /** Reset this profile to the adapter's default mapping. */
   onResetToDefaults: () => void;
   /** Discard the draft and close. */
@@ -67,8 +69,10 @@ export default function ColumnMapperModal({ adapter, mapping, onSave, onResetToD
   }
 
   function save() {
-    saveMapping(draft);
-    onSave(draft);
+    // Apply either way: a mapping the browser cannot remember is still the
+    // mapping the user wants for this download. The parent decides how to
+    // mention it, because this modal is about to unmount.
+    onSave(draft, saveMapping(draft));
   }
   function reset() {
     clearMapping(adapter.id);

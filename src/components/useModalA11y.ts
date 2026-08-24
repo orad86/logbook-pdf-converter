@@ -15,6 +15,18 @@ import { useEffect, useRef } from 'react';
 export function useModalA11y(onClose: () => void) {
   const ref = useRef<HTMLDivElement | null>(null);
 
+  // `onClose` is almost always an inline arrow at the call site, so its
+  // identity changes on every parent render. Depending on it directly meant
+  // the effect below tore down and rebuilt itself mid-modal: cleanup
+  // restored focus to the element *behind* the dialog, then focusFirst()
+  // yanked it to the first control — while the user was typing. Holding it
+  // in a ref lets the focus effect run exactly once per open, which is what
+  // it was always meant to do.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     const previouslyFocused = (document.activeElement as HTMLElement | null) ?? null;
 
@@ -31,7 +43,7 @@ export function useModalA11y(onClose: () => void) {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -60,7 +72,9 @@ export function useModalA11y(onClose: () => void) {
       document.removeEventListener('keydown', onKey);
       previouslyFocused?.focus?.();
     };
-  }, [onClose]);
+    // Deliberately empty: this effect owns focus for the lifetime of the
+    // modal, and onClose is read through onCloseRef so it never re-runs.
+  }, []);
 
   return ref;
 }

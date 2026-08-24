@@ -4,7 +4,23 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- **CSV exports could carry spreadsheet formulas.** `csvEscape()` implemented RFC 4180 quoting correctly, but RFC 4180 governs how a cell is *parsed*, not what Excel / Sheets / Numbers do with one beginning `=`, `+`, `-` or `@`. Two untrusted inputs reached cells unmodified: values projected from the PDF (`pic`, `aircraftReg`, `aircraftType`), and column headers, including those from an imported mapping JSON. Cells with a formula lead are now prefixed with a single quote at escape time, which covers every adapter because they all funnel through `toCsv()`. Closes #100.
+- **Content-Security-Policy.** "Your PDFs never leave your browser" was guaranteed by code review and one Playwright spec; `connect-src 'self'` now makes the browser enforce it. Served as a response header via `vercel.json` for the hosted build and as a `<meta>` for the Capacitor bundle, both generated from `src/lib/csp.ts`.
+- **The diagnostics blob no longer contains the PDF filename.** Operator reports are usually named after the pilot, and "Copy diagnostics" builds a payload the support page tells users to paste into a public GitHub issue. Filenames are reduced to their extension before they reach the log.
+
 ### Fixed
+
+- **Dropping several PDFs converted only the first.** The file input carries `multiple` and the handler took `files[0]`, discarding the rest with no message — a pilot converting a stack of monthly reports got one month and no reason to doubt the export was complete. All files are now parsed and concatenated, and warnings are qualified by filename across a batch.
+- **Simulator rows stored a duration in a clock-time field.** `outUtc`/`inUtc` held `'00:00'` and the session length, so every exporter formatted a duration as a time of day. Both are now empty for sim rows; `totalTime` carries the duration, as it always did.
+- **A parser exception in the manual-format path replaced the whole page.** `onPickAdapter` runs only after auto-detect has already failed — the least confident path in the app — and lacked the try/catch its sibling had. It now shows the same inline error.
+- **Saving a column mapping could destroy the session.** `localStorage.setItem` throws on quota exhaustion and in some privacy modes; unguarded, that escaped a React event handler into the ErrorBoundary and discarded the parsed legs. Writes are now guarded and the export bar says when a mapping will not be remembered.
+- **Modal focus could jump mid-interaction.** The focus effect depended on the `onClose` function identity, so any parent re-render tore it down — restoring focus behind the dialog, then pulling it back to the first control.
+- **Oversized input froze the tab.** Files above 25 MB or 200 pages are now refused with a message that says what to do instead.
+- Parse warnings are located by `page N, row M` rather than a document-wide row index.
+- Row extraction is memoised per document, so `detect()` and `parse()` no longer each bucket and sort every page.
+
 
 - **Aircraft type is now identified, not guessed.** The extractor's primary path only scanned tokens between the date and the OUT time &mdash; a span that is empty in the common airline layout (`date FROM out TO in TYPE REG ...`), so every row fell through to the "token preceding the registration" fallback and raised a warning. A correct parse of a 15-leg report reported 15 warnings, which trained the reader to ignore the count. The type is now recognised by its own token shape (2&ndash;4 uppercase alphanumerics carrying both a letter and a digit), which is decidable against the airports, role tags, landings and registrations it sits among. Rows carrying more than one type-shaped token are still genuinely ambiguous and still warn &mdash; now naming the candidates. Closes #98.
 - **LogTen Pro (CSV): aircraft-type column header spelling.** The header read `Airfraft Type`; a source comment claimed the misspelling was required verbatim by LogTen's importer. It now reads `Aircraft Type`. If aircraft types stop importing while other columns land, this header is the first thing to suspect &mdash; LogTen matches on header text and fails silently.

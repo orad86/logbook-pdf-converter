@@ -37,25 +37,60 @@ import {
   isSimulatorRow,
 } from './extract';
 
-function rowsAsText(doc: PdfDocument): string[] {
-  const lines: string[] = [];
-  for (const page of doc.pages) {
-    const rows = bucketRows(page.items);
-    for (const row of rows) {
-      const text = row.map((it) => it.str.trim()).filter(Boolean).join(' ');
-      if (text) lines.push(text.replace(/\s+/g, ' ').trim());
-    }
-  }
-  return lines;
+/** One extracted row, with the page it came from so warnings can say. */
+interface SourceRow {
+  text: string;
+  /** 1-based page number. */
+  page: number;
+  /** 1-based row index within that page. */
+  row: number;
 }
 
-function extractLeg(line: string, idx: number, warnings: ParseWarning[]): FlightLeg | undefined {
+/**
+ * Row extraction is memoised per document.
+ *
+ * `detect()` and `parse()` are always called on the same document, one after
+ * the other, and each used to run the full bucket-and-sort over every page.
+ * `detect()` short-circuits after three matching rows, so the duplicate cost
+ * was invisible on documents that parse — and paid in full on the ones that
+ * do not, which are the slow ones already.
+ *
+ * A WeakMap keyed on the document means the entry is collected as soon as the
+ * caller drops the document; nothing accumulates across conversions.
+ */
+const rowCache = new WeakMap<PdfDocument, SourceRow[]>();
+
+function sourceRows(doc: PdfDocument): SourceRow[] {
+  const cached = rowCache.get(doc);
+  if (cached) return cached;
+
+  const rows: SourceRow[] = [];
+  for (const page of doc.pages) {
+    let n = 0;
+    for (const row of bucketRows(page.items)) {
+      const text = row.map((it) => it.str.trim()).filter(Boolean).join(' ');
+      if (!text) continue;
+      n += 1;
+      rows.push({ text: text.replace(/\s+/g, ' ').trim(), page: page.pageNumber, row: n });
+    }
+  }
+
+  rowCache.set(doc, rows);
+  return rows;
+}
+
+/** Plain row text, for the debug pane and the detect heuristic. */
+function rowsAsText(doc: PdfDocument): string[] {
+  return sourceRows(doc).map((r) => r.text);
+}
+
+function extractLeg(line: string, location: string, warnings: ParseWarning[]): FlightLeg | undefined {
   const c = classifyTokens(line);
   if (c.dateIdx < 0 || !c.date) return undefined;
 
   const isoDate = ensureIso(c.date);
   if (!isoDate) {
-    warnings.push({ location: `row ${idx}`, message: `bad date: ${c.tokens[c.dateIdx]}` });
+    warnings.push({ location, message: `bad date: ${c.tokens[c.dateIdx]}` });
     return undefined;
   }
 
@@ -67,8 +102,14 @@ function extractLeg(line: string, idx: number, warnings: ParseWarning[]): Flight
       date: isoDate,
       from: 'SIM',
       to: 'SIM',
-      outUtc: '00:00',
-      inUtc: sim.duration,
+      // A simulator session has a duration but no departure or arrival
+      // clock time. These used to hold '00:00' and the duration, which put
+      // a duration in a field the model documents as a time of day — every
+      // exporter then formatted it as a clock time, and arrivalDate()
+      // reasoned about it as one. Empty is the honest value; totalTime
+      // already carries the duration.
+      outUtc: '',
+      inUtc: '',
       nextDayArrival: false,
       totalTime: sim.duration,
       aircraftType: sim.aircraftType,
@@ -91,7 +132,7 @@ function extractLeg(line: string, idx: number, warnings: ParseWarning[]): Flight
   const nextDayArrival = hasNextDayMarker(c, inIdx) || inferNextDayFromTimes(out, inTok);
 
   const ac = extractAircraftType(c, fromIdx, outIdx, inIdx);
-  if (ac.warning) warnings.push({ location: `row ${idx}`, message: ac.warning });
+  if (ac.warning) warnings.push({ location, message: ac.warning });
 
   const reg = c.regIdx >= 0 ? c.tokens[c.regIdx]! : '';
   const pic = extractPic(c, fromIdx, toIdx, inIdx);
@@ -123,8 +164,9 @@ export const genericLogbook: InputAdapter = {
 
   detect(doc) {
     let hits = 0;
-    for (const line of rowsAsText(doc)) {
-      const leg = extractLeg(line, 0, []);
+    for (const { text } of sourceRows(doc)) {
+      // Detection throws warnings away; it only counts structural matches.
+      const leg = extractLeg(text, '', []);
       if (leg) hits += 1;
       if (hits >= 3) return 1;
     }
@@ -135,13 +177,15 @@ export const genericLogbook: InputAdapter = {
   parse(doc) {
     const legs: FlightLeg[] = [];
     const warnings: ParseWarning[] = [];
-    rowsAsText(doc).forEach((line, idx) => {
-      const leg = extractLeg(line, idx, warnings);
+    for (const { text, page, row } of sourceRows(doc)) {
+      // "page 3, row 12" rather than a document-wide row index: a bare
+      // "row 214" on a twelve-page report is not something a user can act on.
+      const leg = extractLeg(text, `page ${page}, row ${row}`, warnings);
       if (leg) legs.push(leg);
-    });
+    }
     return { legs, warnings };
   },
 };
 
 /** Internal export for the debug pane (PR-D2) and integration tests. */
-export const __internal = { rowsAsText, extractLeg, classifyTokens };
+export const __internal = { rowsAsText, sourceRows, extractLeg, classifyTokens };

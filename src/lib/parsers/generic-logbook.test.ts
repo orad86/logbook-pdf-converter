@@ -86,6 +86,15 @@ describe('genericLogbook adapter', () => {
         isSimulator: true,
       });
     });
+
+    it('leaves sim clock times empty rather than faking them', () => {
+      // A sim session has a duration, not a departure and arrival time.
+      // These previously held '00:00' and the duration, which meant every
+      // exporter formatted a duration as a time of day.
+      expect(sims[0]?.outUtc).toBe('');
+      expect(sims[0]?.inUtc).toBe('');
+      expect(sims[0]?.totalTime).toBe('4:00');
+    });
   });
 
   describe('parse() — layout B', () => {

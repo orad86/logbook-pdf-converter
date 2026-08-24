@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { log, __resetForTests } from './logger';
+import { redactFilename, log, __resetForTests } from './logger';
 
 beforeEach(() => {
   __resetForTests();
@@ -79,5 +79,31 @@ describe('logger', () => {
     log.clear();
     expect(log.entries()).toHaveLength(0);
     expect(sub).toHaveBeenCalledOnce();
+  });
+});
+
+describe('redactFilename', () => {
+  // The App Store privacy claim and the "Copy diagnostics" workflow meet
+  // here: operator reports are usually named after the pilot, and the
+  // diagnostics blob is built for pasting into a public issue.
+  it('keeps the extension and drops the name', () => {
+    expect(redactFilename('Harris_Daniel_Nov2025.pdf')).toBe('*.pdf');
+    expect(redactFilename('EMP-40219 roster.PDF')).toBe('*.pdf');
+    expect(redactFilename('report.json')).toBe('*.json');
+  });
+
+  it('degrades to a bare marker when there is no usable extension', () => {
+    expect(redactFilename('roster')).toBe('*');
+    expect(redactFilename('.hidden')).toBe('*');
+    expect(redactFilename('trailing.')).toBe('*');
+    expect(redactFilename('odd.name with spaces')).toBe('*');
+  });
+
+  it('never returns any part of the original name', () => {
+    const name = 'MENASHE_Daniel_2026.pdf';
+    const out = redactFilename(name);
+    expect(out).toBe('*.pdf');
+    expect(out).not.toContain('MENASHE');
+    expect(out).not.toContain('Daniel');
   });
 });

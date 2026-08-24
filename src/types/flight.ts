@@ -52,9 +52,13 @@ export interface FlightLeg {
   from: string;
   /** Arrival airport, ICAO/IATA as printed on the source. */
   to: string;
-  /** UTC out time, 'HH:mm'. */
+  /** UTC out time, 'HH:mm'. Empty for simulator rows, which have a
+   *  duration but no departure clock time — see `totalTime`. */
   outUtc: string;
-  /** UTC in time, 'HH:mm'. Already rolled to next day if applicable; the
+  /** UTC in time, 'HH:mm'. Empty for simulator rows, for the same reason
+   *  as {@link FlightLeg.outUtc}.
+   *
+   *  Already rolled to next day if applicable; the
    *  in-time is always >= out-time on the same calendar day boundary, but
    *  consumers should prefer the explicit `inDate` derived from `date` +
    *  `nextDayArrival`. */

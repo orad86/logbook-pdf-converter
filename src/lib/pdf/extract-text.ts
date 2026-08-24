@@ -101,6 +101,11 @@ export function setPdfWorkerSrc(src: string): void {
 
 async function defaultWorkerSrc(): Promise<string> {
   try {
+    // `no-store` is a hint to the HTTP cache, not to the service worker:
+    // sw.js matches the cache before hitting the network, so in an installed
+    // PWA this is served from the cache regardless. That is fine — the cache
+    // name carries the build version, so a deploy invalidates it — but do
+    // not read this line as a freshness guarantee.
     const res = await fetch('/pdf-worker-version.txt', { cache: 'no-store' });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const version = (await res.text()).trim();

@@ -65,8 +65,14 @@ export default function RegisterSW() {
       });
     };
 
-    if (document.readyState === 'complete') onLoad();
-    else window.addEventListener('load', onLoad, { once: true });
+    if (document.readyState === 'complete') {
+      onLoad();
+      return;
+    }
+    window.addEventListener('load', onLoad, { once: true });
+    // Harmless today because this component lives for the lifetime of the
+    // app, but an un-removed listener stops being harmless quietly.
+    return () => window.removeEventListener('load', onLoad);
   }, []);
 
   return null;

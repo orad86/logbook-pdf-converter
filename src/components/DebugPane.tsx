@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { PdfDocument } from '@/lib/pdf/extract-text';
 import type { FlightLeg, ParseWarning } from '@/types/flight';
 import { __internal } from '@/lib/parsers/generic-logbook';
-import { log, type LogEntry } from '@/lib/logger';
+import { log, redactFilename, type LogEntry } from '@/lib/logger';
 
 interface Props {
   doc: PdfDocument;
@@ -40,7 +40,8 @@ export default function DebugPane({ doc, legs, warnings }: Props) {
     const md = [
       '## Diagnostics',
       '',
-      `- file: ${doc.fileName}`,
+      // Redacted: this blob is built for pasting into a public issue.
+      `- file: ${redactFilename(doc.fileName)}`,
       `- pages: ${doc.numPages}`,
       `- legs extracted: ${legs.length}`,
       `- parse warnings: ${warnings.length}`,

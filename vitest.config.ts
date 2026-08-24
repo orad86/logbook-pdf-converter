@@ -20,12 +20,27 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/lib/**/*.ts', 'src/types/**/*.ts'],
+      include: ['src/lib/**/*.ts', 'src/types/**/*.ts', 'src/components/**/*.tsx', 'src/components/**/*.ts', 'src/app/**/*.tsx'],
+      // Two tiers, both set at the number the suite actually achieves today
+      // rather than an aspirational one — a gate above the real figure gets
+      // disabled the first time it blocks someone, which is how a gate stops
+      // meaning anything. Ratchet these up as coverage improves; never down.
+      //
+      // The global floor previously measured src/lib and src/types only, so
+      // roughly half the shipped code sat outside the gate entirely. The
+      // per-glob entry keeps the pure logic at the bar it already meets
+      // instead of letting it slide toward the UI-inclusive floor.
       thresholds: {
-        statements: 80,
-        branches: 75,
-        functions: 80,
-        lines: 80,
+        statements: 70,
+        branches: 63,
+        functions: 69,
+        lines: 73,
+        'src/lib/**': {
+          statements: 85,
+          branches: 82,
+          functions: 92,
+          lines: 89,
+        },
       },
     },
   },

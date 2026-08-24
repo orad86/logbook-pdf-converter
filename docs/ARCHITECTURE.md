@@ -45,9 +45,17 @@ src/
   app/                    # Next.js App Router (one client-rendered page)
     layout.tsx
     page.tsx
-    globals.css
+    globals.css           # stylesheet manifest; import order is load-bearing
+    support/              # static support page — Apple requires the URL
+    theme/                # house design system — see docs/DESIGN.md
+      tokens.css          #   port, do not edit
+      tailwind-bridge.css #   port, do not edit
+      logbook.css         #   the only layer that may diverge
   components/             # React components (all 'use client')
     HomePage.tsx          # layout + composition; uses useFileExtraction
+    Modal.tsx             # the one scrim + panel; needs useModalA11y
+    ui/                   # portable house primitives; no app imports
+    brand/                # this app's mark — identity, not primitives
     home/
       useFileExtraction.ts # drop -> parse pipeline as a hook
     PdfDropzone.tsx
@@ -58,6 +66,7 @@ src/
     ColumnMapperRow.tsx
     DisclaimerModal.tsx
   lib/
+    csp.ts                # Content-Security-Policy, shared with vercel.json
     pdf/
       extract-text.ts     # only file that talks to pdfjs
     parsers/              # input side
