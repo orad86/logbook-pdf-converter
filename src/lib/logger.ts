@@ -26,6 +26,28 @@
 
 export type LogLevel = 'info' | 'warn' | 'error';
 
+/**
+ * Reduce a filename to its extension, e.g. `Harris_Daniel_Nov2025.pdf` →
+ * `*.pdf`.
+ *
+ * Operator reports are named after the pilot far more often than not, so the
+ * filename is the one piece of personal data that reaches this module. It
+ * matters because the debug pane's "Copy diagnostics" button builds a
+ * clipboard payload out of the log, and both the support page and
+ * PARSER_NOTES tell users to paste that into a public GitHub issue. Logging
+ * the raw name would route personal data off the device by way of the user's
+ * own clipboard — a different path to the same broken promise.
+ *
+ * The size is logged alongside and is enough to tell two files apart within
+ * a session, which is all the log is used for.
+ */
+export function redactFilename(name: string): string {
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0 || dot === name.length - 1) return '*';
+  const ext = name.slice(dot + 1).toLowerCase();
+  return /^[a-z0-9]{1,8}$/.test(ext) ? `*.${ext}` : '*';
+}
+
 export interface LogEntry {
   /** Wall-clock time in epoch ms when the event was recorded. */
   timestamp: number;

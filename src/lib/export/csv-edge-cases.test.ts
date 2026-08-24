@@ -87,6 +87,22 @@ describe.each(csvAdapters)('$id edge-case round-trip', (adapter) => {
       expect(csv).not.toMatch(/(^|[,;\t"])undefined($|[,;\t"\r\n])/);
     });
 
+    it(`never emits a cell a spreadsheet would run as a formula ("${name}")`, async () => {
+      const csv = await blobToText(adapter.format([leg]));
+      // Walk every cell of every record. A cell may be quoted, so strip the
+      // RFC 4180 quoting first — "=cmd" is still a formula once unquoted.
+      for (const line of csv.replace(/^\uFEFF/, '').split('\r\n')) {
+        if (!line) continue;
+        for (const raw of line.split(/[,;\t]/)) {
+          const cell = raw.startsWith('"') ? raw.slice(1).replace(/""/g, '"') : raw;
+          expect(
+            cell,
+            `cell "${cell}" would evaluate as a formula in Excel / Sheets / Numbers`,
+          ).not.toMatch(/^[=+\-@]/);
+        }
+      }
+    });
+
     it(`preserves non-ASCII bytes when present ("${name}")`, async () => {
       if (!/[^\x00-\x7F]/.test(leg.pic ?? '')) return;
       const csv = await blobToText(adapter.format([leg]));

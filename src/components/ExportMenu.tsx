@@ -54,6 +54,9 @@ export default function ExportMenu({ legs, sourceFileName }: Props) {
   // download flow without a remount).
   const [mappings, setMappings] = useState<Record<string, ColumnMapping>>(buildInitialMappings);
   const [showModal, setShowModal] = useState(false);
+  // Set when the browser refused to persist a mapping. The mapping still
+  // applies to this download; saying nothing would be a silent lie.
+  const [notPersisted, setNotPersisted] = useState(false);
 
   const adapter = outputAdapters.find((a) => a.id === adapterId)!;
   const mapping = mappings[adapterId] ?? defaultMappingFor(adapter);
@@ -115,12 +118,19 @@ export default function ExportMenu({ legs, sourceFileName }: Props) {
       >
         Download {adapter.fileExtension.toUpperCase()} ({legs.length} rows)
       </Button>
+      {notPersisted ? (
+        <p role="status" className="basis-full text-xs text-warn">
+          These columns apply to this download, but your browser blocked local
+          storage so they won&rsquo;t be remembered next time.
+        </p>
+      ) : null}
       {showModal ? (
         <ColumnMapperModal
           adapter={adapter}
           mapping={mapping}
-          onSave={(next) => {
+          onSave={(next, persisted) => {
             setMappings((prev) => ({ ...prev, [next.adapterId]: next }));
+            setNotPersisted(!persisted);
             setShowModal(false);
           }}
           onResetToDefaults={() => {
