@@ -11,6 +11,8 @@
     "prebuild": "node scripts/sync-version.mjs && node scripts/copy-pdf-worker.mjs && node scripts/generate-icons.mjs && node scripts/build-sw.mjs",
     "build": "next build",
     "icons": "node scripts/generate-icons.mjs",
+    "prescreenshots": "npm run build",
+    "screenshots": "node scripts/generate-screenshots.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

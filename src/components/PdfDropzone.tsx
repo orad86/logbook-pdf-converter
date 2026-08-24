@@ -62,7 +62,7 @@ export default function PdfDropzone({ onFiles, disabled }: Props) {
         aria-busy={disabled || undefined}
         className={cn(
           'neatline flex w-full flex-col items-center gap-4 rounded-md px-6 py-14 text-center',
-          'transition-colors duration-[--dur-base] ease-out',
+          'transition-colors duration-(--dur-base) ease-out',
           hover ? 'bg-accent-wash' : 'bg-paper-raised',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-paper-sunk',
         )}

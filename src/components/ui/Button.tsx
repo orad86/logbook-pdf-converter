@@ -42,7 +42,7 @@ export function buttonClasses(
 ): string {
   return cn(
     'inline-flex items-center justify-center rounded-sm font-medium whitespace-nowrap',
-    'transition-colors duration-[--dur-fast] ease-out',
+    'transition-colors duration-(--dur-fast) ease-out',
     'disabled:cursor-not-allowed',
     VARIANTS[variant],
     SIZES[size],
@@ -103,7 +103,7 @@ export function IconButton({
       aria-label={label}
       className={cn(
         'inline-flex size-11 shrink-0 items-center justify-center rounded-sm',
-        'transition-colors duration-[--dur-fast] ease-out',
+        'transition-colors duration-(--dur-fast) ease-out',
         'disabled:cursor-not-allowed disabled:opacity-40',
         VARIANTS[variant],
         className,
