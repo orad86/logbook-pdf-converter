@@ -38,7 +38,10 @@ import { webkit, devices } from '@playwright/test';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = resolve(repo, 'out');
 const SAMPLE_PDF = resolve(repo, 'design/sample-logbook.pdf');
-const SHOTS_DIR = resolve(repo, 'design/screenshots');
+// `--readme` shoots one desktop set into docs/images/ (committed, used by
+// README.md) instead of the gitignored App Store sets.
+const README_MODE = process.argv.includes('--readme');
+const SHOTS_DIR = resolve(repo, README_MODE ? 'docs/images' : 'design/screenshots');
 const PORT = 4599;
 
 /**
@@ -66,6 +69,14 @@ const TARGETS = [
     isMobile: false,
   },
 ];
+
+const DESKTOP_TARGET = {
+  dir: '.',
+  label: 'Desktop 1280x800',
+  viewport: { width: 1280, height: 800 },
+  scale: 2,
+  isMobile: false,
+};
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -189,9 +200,10 @@ const browser = await webkit.launch();
 try {
   // Regenerate from scratch so a renamed frame cannot leave a stale file
   // behind to be uploaded by mistake.
-  rmSync(SHOTS_DIR, { recursive: true, force: true });
-  for (const target of TARGETS) await shootTarget(browser, target);
-  console.log('\n[screenshots] done → design/screenshots/');
+  // (docs/images/ is a real docs folder, so only the App Store dir is wiped.)
+  if (!README_MODE) rmSync(SHOTS_DIR, { recursive: true, force: true });
+  for (const target of README_MODE ? [DESKTOP_TARGET] : TARGETS) await shootTarget(browser, target);
+  console.log(`\n[screenshots] done → ${README_MODE ? 'docs/images/' : 'design/screenshots/'}`);
 } finally {
   await browser.close();
   server.close();
