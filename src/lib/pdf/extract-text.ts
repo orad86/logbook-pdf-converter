@@ -80,7 +80,10 @@ interface PdfjsDocument {
 
 interface PdfjsModule {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument(src: { data: ArrayBuffer }): { promise: Promise<PdfjsDocument> };
+  getDocument(src: {
+    data: ArrayBuffer;
+    isEvalSupported?: boolean;
+  }): { promise: Promise<PdfjsDocument> };
 }
 
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
@@ -139,7 +142,10 @@ export async function extractText(
   fileName: string,
 ): Promise<PdfDocument> {
   const pdfjs = await loadPdfjs();
-  const doc = await pdfjs.getDocument({ data: buffer }).promise;
+  // isEvalSupported:false stops pdfjs compiling font programs with
+  // `new Function`, the vector for malicious-PDF code execution
+  // (GHSA-wgrm-67xf-hhpq). Untrusted PDFs are this app's whole input.
+  const doc = await pdfjs.getDocument({ data: buffer, isEvalSupported: false }).promise;
   const pages: PdfPage[] = [];
   const textParts: string[] = [];
 

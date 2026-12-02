@@ -48,29 +48,16 @@ test.describe('smoke', () => {
     await expect(page.getByRole('dialog', { name: 'Privacy Notice' })).toBeVisible();
   });
 
-  test('drops a fixture PDF and shows extracted legs', async ({ page }, testInfo) => {
-    const fs = await import('node:fs/promises');
+  test('drops the sample PDF and shows extracted legs', async ({ page }, testInfo) => {
     const path = await import('node:path');
-    const fixturePath = path.join(testInfo.config.rootDir, 'fixtures', 'mini.pdf');
-
-    let exists = true;
-    try {
-      await fs.access(fixturePath);
-    } catch {
-      exists = false;
-    }
-    test.skip(!exists, `Fixture not present at ${fixturePath}; skip this run.`);
+    // Synthetic, committed sample (see scripts/generate-sample-pdf.mjs).
+    const fixturePath = path.join(testInfo.config.rootDir, '..', '..', 'design', 'sample-logbook.pdf');
 
     await page.goto('/');
     await page.setInputFiles('input[type="file"]', fixturePath);
 
-    // Either the preview table appears, or the manual format-picker
-    // banner shows (if auto-detect failed for the minimal fixture).
-    // Both prove the JS pipeline ran without crashing.
-    const tablePromise = expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 });
-    const manualPromise = expect(page.getByText(/Couldn’t auto-detect the format/i)).toBeVisible({
-      timeout: 30_000,
-    });
-    await Promise.race([tablePromise, manualPromise]);
+    // Exercises the real pdfjs worker end to end. The sample has 15 legs.
+    await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('EGLL').first()).toBeVisible();
   });
 });

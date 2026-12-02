@@ -1,6 +1,6 @@
 {
   "name": "logbook-pdf-converter",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
   "license": "MIT",
   "author": "Orad Eldar",
@@ -31,8 +31,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "next": "^16.2.6",
-    "pdfjs-dist": "^5.7.284",
+    "next": "^16.5.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
