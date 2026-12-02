@@ -3,7 +3,7 @@
  *
  * The house version of this helper (skytutor-agent's `lib/cn.ts`) is
  * `twMerge(clsx(inputs))`. This app deliberately ships neither dependency —
- * see the "no deps without a specific reason" rule in CLAUDE.md — so this is
+ * see the "no deps without a specific reason" rule in CONTRIBUTING.md — so this is
  * the clsx half only: flatten the conditional forms, drop falsy values, join.
  *
  * What that costs us is `tailwind-merge`'s conflict resolution. With it,

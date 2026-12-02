@@ -120,4 +120,4 @@ Parser changes must include a fixture-backed assertion in the same PR. See [`doc
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`).
 - One PR per feature, squash-merged.
 
-Full list in [`CLAUDE.md`](../CLAUDE.md).
+Full list in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
