@@ -1,6 +1,6 @@
 {
   "name": "logbook-pdf-converter",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
   "license": "MIT",
   "author": "Orad Eldar",
@@ -13,6 +13,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "prescreenshots": "npm run build",
     "screenshots": "node scripts/generate-screenshots.mjs",
+    "screenshots:readme": "npm run build && node scripts/generate-screenshots.mjs --readme",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

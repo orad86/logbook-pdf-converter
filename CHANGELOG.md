@@ -4,6 +4,11 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Documentation
+
+- **Open-source readiness.** New README with screenshots (regenerate via `npm run screenshots:readme`), `SECURITY.md` with threat model and private reporting, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, issue-template contact links, and an expanded `CONTRIBUTING.md`. Removed a link to a private repository from `docs/DESIGN.md`. Refs #104.
+- Removed an `AGENTS.md` that `next build` generated and #103 committed by accident; it is now gitignored.
+
 ### Security
 
 - **Production dependencies now audit clean.** `next` 16.2.6 to 16.5.0 (critical middleware/proxy bypass and App Router DoS advisories), `pdfjs-dist` 5.7 to 6.5 (arbitrary JavaScript execution when opening a malicious PDF), plus patched `postcss`, `nanoid`, `source-map-js`. `npm audit --omit=dev` reports 0 vulnerabilities. Refs #102.
