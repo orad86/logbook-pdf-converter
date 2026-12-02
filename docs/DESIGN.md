@@ -1,6 +1,6 @@
 # Design system
 
-The UI runs on the shared house design system &mdash; "sectional chart / daylight editorial" &mdash; ported from [`skytutor-agent`](https://github.com/orad86/skytutor-agent). The visual reference is a printed aeronautical chart: warm paper stock, navy ink, hairline neatlines, and aviation orange reserved for whatever is active or needs attention.
+The UI runs on the shared house design system &mdash; "sectional chart / daylight editorial" &mdash; ported from `skytutor-agent` (a private sibling project). The visual reference is a printed aeronautical chart: warm paper stock, navy ink, hairline neatlines, and aviation orange reserved for whatever is active or needs attention.
 
 Within that, this app's specific reading is **the logbook spread**. It converts a PDF into logbook rows, so the interface looks like the artifact it produces: the preview table is ruled like a logbook page, the empty dropzone is a blank page, and the extraction summary is the totals block at the foot of one.
 
