@@ -51,7 +51,8 @@ jobs:
     # the App Store guarantee that no PDF content leaves the browser;
     # the a11y spec is the WCAG 2.1 AA gate for the accessibility
     # nutrition label.
-    runs-on: ubuntu-latest
+    # Pinned: Playwright does not yet support the ubuntu-latest (26.04) image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
