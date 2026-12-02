@@ -11,6 +11,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Fixed (tests)
 
+- **CI e2e job pinned to `ubuntu-24.04`.** `ubuntu-latest` moved to 26.04, which Playwright cannot install browsers on.
 - **The e2e "drops a fixture PDF" test never ran.** It looked for a fixture path that did not exist and skipped silently on every run. It now uploads the committed synthetic `design/sample-logbook.pdf` and asserts the preview table renders, which also exercises the real pdfjs worker in a browser.
 
 - **CSV exports could carry spreadsheet formulas.** `csvEscape()` implemented RFC 4180 quoting correctly, but RFC 4180 governs how a cell is *parsed*, not what Excel / Sheets / Numbers do with one beginning `=`, `+`, `-` or `@`. Two untrusted inputs reached cells unmodified: values projected from the PDF (`pic`, `aircraftReg`, `aircraftType`), and column headers, including those from an imported mapping JSON. Cells with a formula lead are now prefixed with a single quote at escape time, which covers every adapter because they all funnel through `toCsv()`. Closes #100.
