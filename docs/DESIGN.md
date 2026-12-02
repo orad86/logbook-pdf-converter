@@ -100,7 +100,7 @@ So: scrims may fade, panels appear at full contrast immediately.
 
 [`src/components/ui/`](../src/components/ui/) holds the ported primitives &mdash; `Button`/`IconButton`, `Card`, `Badge`, `Field`/`Input`/`Select`/`Checkbox`, `Spinner`/`Skeleton`/`EmptyState`, and the inline SVG icon set.
 
-Upstream builds these on `clsx` + `tailwind-merge` + `lucide-react`. This app ships none of them &mdash; see the no-dependencies rule in [`CLAUDE.md`](../CLAUDE.md). Instead:
+Upstream builds these on `clsx` + `tailwind-merge` + `lucide-react`. This app ships none of them &mdash; see the no-dependencies rule in [`CONTRIBUTING.md`](../CONTRIBUTING.md). Instead:
 
 - [`cn.ts`](../src/components/ui/cn.ts) is the clsx half only. What that costs is `tailwind-merge`'s conflict resolution, so **pass `className` for layout, not to re-colour a primitive**; a variant that needs different colours gets a variant prop. The file documents the trade.
 - Icons are inline SVG inheriting `currentColor`.

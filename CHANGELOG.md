@@ -6,6 +6,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Documentation
 
+- `CLAUDE.md` (local agent guidance) is no longer tracked and is gitignored; references now point to `CONTRIBUTING.md`.
 - **Open-source readiness.** New README with screenshots (regenerate via `npm run screenshots:readme`), `SECURITY.md` with threat model and private reporting, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, issue-template contact links, and an expanded `CONTRIBUTING.md`. Removed a link to a private repository from `docs/DESIGN.md`. Refs #104.
 - Removed an `AGENTS.md` that `next build` generated and #103 committed by accident; it is now gitignored.
 
